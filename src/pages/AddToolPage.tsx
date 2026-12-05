@@ -28,9 +28,9 @@ export function AddToolPage({
     <section aria-labelledby="add-tool-heading" className="mx-auto max-w-2xl">
       <Link
         to="/tools"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent rounded-md"
+        className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors hover:text-accent rounded-md"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-3.5 w-3.5" />
         Back to tools
       </Link>
 
@@ -39,15 +39,18 @@ export function AddToolPage({
           <ErrorState message={loadError} variant={errorVariant} onRetry={onRetry} />
         </div>
       ) : (
-        <div className="glass-panel mt-5 rounded-2xl p-6 sm:p-8">
+        <div className="editorial-container mt-5 rounded-2xl p-6 sm:rounded-[28px] sm:p-8">
           <div className="border-b border-divider pb-4 mb-6">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-ink-subtle">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-accent">
               New Entry
             </p>
-            <h1 id="add-tool-heading" className="mt-1 font-serif text-2xl font-medium text-ink">
+            <h1
+              id="add-tool-heading"
+              className="mt-1 font-serif text-2xl font-medium text-ink"
+            >
               Add a new AI tool
             </h1>
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1.5 text-sm text-ink-muted">
               Save an AI product with its logo, short summary, and website link.
             </p>
           </div>

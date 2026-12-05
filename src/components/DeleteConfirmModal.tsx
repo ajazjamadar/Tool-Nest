@@ -48,13 +48,13 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={() => {
         if (!isDeleting) onCancel();
       }}
     >
       <div
-        className="glass-panel w-full max-w-md rounded-2xl p-6"
+        className="editorial-container w-full max-w-md rounded-2xl p-6 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">
@@ -62,7 +62,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="font-serif text-lg font-medium text-ink">
+            <h2 id={titleId} className="font-editorial text-lg font-medium text-ink">
               Delete &ldquo;{tool.name}&rdquo;?
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
@@ -85,7 +85,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="glass-chip rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors disabled:opacity-50"
+            className="editorial-chip rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
@@ -93,7 +93,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             type="button"
             onClick={handleConfirm}
             disabled={isDeleting}
-            className="inline-flex items-center gap-2 rounded-full bg-danger px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-danger px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover disabled:opacity-60"
           >
             {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
             Delete tool

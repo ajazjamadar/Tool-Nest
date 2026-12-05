@@ -10,7 +10,7 @@ export function LoadingGrid() {
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="glass-card flex flex-col justify-between rounded-2xl animate-pulse"
+          className="editorial-card flex flex-col justify-between rounded-2xl animate-pulse"
         >
           <div className="p-5">
             <div className="flex items-start gap-3.5">
@@ -26,9 +26,9 @@ export function LoadingGrid() {
               <div className="h-3 w-2/3 rounded bg-divider" />
             </div>
           </div>
-          <div className="glass-subbar flex justify-end gap-2 px-4 py-2.5 rounded-b-2xl">
-            <div className="h-5 w-12 rounded-lg bg-divider" />
-            <div className="h-5 w-14 rounded-lg bg-divider" />
+          <div className="editorial-subbar flex justify-end gap-2 px-4 py-2.5 rounded-b-2xl">
+            <div className="h-5 w-12 rounded-full bg-divider" />
+            <div className="h-5 w-14 rounded-full bg-divider" />
           </div>
         </div>
       ))}
@@ -54,17 +54,17 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
   return (
     <div
       role="alert"
-      className="glass-panel mx-auto max-w-xl rounded-2xl p-8 text-center"
+      className="editorial-card mx-auto max-w-xl rounded-2xl p-8 text-center"
     >
       <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-danger-rule bg-danger-tint text-danger">
         {isSetupGuide ? <Database className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
       </div>
-      <h2 className="mt-4 font-serif text-xl font-medium text-ink">{heading}</h2>
+      <h2 className="mt-4 font-editorial text-xl font-medium text-ink">{heading}</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">{message}</p>
 
       {variant === 'config' && (
-        <ol className="glass-chip mt-5 space-y-2 rounded-xl p-4 text-left text-xs leading-relaxed text-ink-muted">
-          <li className="font-semibold text-ink uppercase tracking-wider text-[11px]">
+        <ol className="editorial-chip mt-5 space-y-2 rounded-xl p-4 text-left text-xs leading-relaxed text-ink-muted">
+          <li className="font-semibold text-ink uppercase tracking-[0.2em] text-[11px]">
             Setup checklist
           </li>
           <li>
@@ -89,8 +89,8 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
       )}
 
       {variant === 'schema' && (
-        <ol className="glass-chip mt-5 space-y-2 rounded-xl p-4 text-left text-xs leading-relaxed text-ink-muted">
-          <li className="font-semibold text-ink uppercase tracking-wider text-[11px]">
+        <ol className="editorial-chip mt-5 space-y-2 rounded-xl p-4 text-left text-xs leading-relaxed text-ink-muted">
+          <li className="font-semibold text-ink uppercase tracking-[0.2em] text-[11px]">
             Database setup
           </li>
           <li>1. Open your Supabase project dashboard and go to the SQL Editor.</li>
@@ -107,7 +107,7 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
         <button
           type="button"
           onClick={onRetry}
-          className="glass-chip mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+          className="editorial-chip mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-ink transition-colors"
         >
           <RefreshCw className="h-4 w-4" />
           {variant === 'schema' ? 'Retry connection' : 'Try again'}
@@ -132,11 +132,11 @@ export function EmptyState({
   const isFiltered = hasSearch || hasActiveFilter;
 
   return (
-    <div className="glass-panel mx-auto max-w-md rounded-2xl p-10 text-center">
-      <div className="glass-logo mx-auto flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted">
+    <div className="editorial-card mx-auto max-w-md rounded-2xl p-10 text-center">
+      <div className="editorial-logo mx-auto flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted">
         {isFiltered ? <SearchX className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
       </div>
-      <h2 className="mt-4 font-serif text-xl font-medium text-ink">
+      <h2 className="mt-4 font-editorial text-xl font-medium text-ink">
         {isFiltered ? 'No matching AI tools' : 'Your ToolNest catalog is empty'}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -152,14 +152,14 @@ export function EmptyState({
           <button
             type="button"
             onClick={onClearFilters}
-            className="glass-chip rounded-full px-5 py-2 text-sm font-medium text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+            className="editorial-chip rounded-full px-5 py-2 text-sm font-medium text-ink transition-colors"
           >
             Clear search
           </button>
         ) : (
           <Link
             to="/add"
-            className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-5 py-2.5 text-sm font-medium text-primary-ink transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-6 py-2.5 text-sm font-medium text-primary-ink transition-colors hover:bg-primary-bg-hover"
           >
             <Plus className="h-4 w-4" />
             Add your first tool

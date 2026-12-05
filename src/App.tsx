@@ -29,7 +29,7 @@ function getInitialTheme(): ThemeMode {
   } catch {
     // Ignore storage access errors in restricted environments.
   }
-  return 'light';
+  return 'dark';
 }
 
 export function App() {
@@ -51,7 +51,7 @@ export function App() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const loadDirectory = useCallback(async () => {
@@ -112,14 +112,12 @@ export function App() {
   const canBrowse = isSupabaseConfigured && !loadError;
 
   return (
-    <div className="relative min-h-screen flex flex-col text-ink">
-      <div aria-hidden="true" className="glass-backdrop fixed inset-0 -z-10" />
-
+    <div className="min-h-screen flex flex-col bg-canvas text-ink">
       <header className="sticky top-0 z-30 px-4 pt-3 sm:px-6 sm:pt-4">
-        <div className="glass-bar mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 sm:rounded-full sm:px-5">
+        <div className="editorial-dock mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 sm:rounded-full sm:px-5">
           <Link
             to="/"
-            className="font-serif text-xl font-medium tracking-tight text-ink sm:text-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent rounded-md"
+            className="font-serif text-xl font-medium tracking-tight text-ink sm:text-[22px] rounded-md"
           >
             ToolNest
           </Link>
@@ -132,8 +130,8 @@ export function App() {
               to="/"
               end
               className={({ isActive }) =>
-                `rounded-full px-3.5 py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
-                  isActive ? 'glass-nav-active' : 'text-ink-muted hover:text-ink'
+                `rounded-full px-3.5 py-1 text-sm font-medium transition-colors ${
+                  isActive ? 'editorial-nav-active' : 'text-ink-muted hover:text-ink'
                 }`
               }
             >
@@ -142,8 +140,8 @@ export function App() {
             <NavLink
               to="/tools"
               className={({ isActive }) =>
-                `rounded-full px-3.5 py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
-                  isActive ? 'glass-nav-active' : 'text-ink-muted hover:text-ink'
+                `rounded-full px-3.5 py-1 text-sm font-medium transition-colors ${
+                  isActive ? 'editorial-nav-active' : 'text-ink-muted hover:text-ink'
                 }`
               }
             >
@@ -152,8 +150,8 @@ export function App() {
             <NavLink
               to="/about"
               className={({ isActive }) =>
-                `rounded-full px-3.5 py-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
-                  isActive ? 'glass-nav-active' : 'text-ink-muted hover:text-ink'
+                `rounded-full px-3.5 py-1 text-sm font-medium transition-colors ${
+                  isActive ? 'editorial-nav-active' : 'text-ink-muted hover:text-ink'
                 }`
               }
             >
@@ -167,16 +165,16 @@ export function App() {
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+              className="editorial-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
             >
               {theme === 'dark' ? (
                 <>
-                  <Sun className="h-3.5 w-3.5" />
+                  <Sun className="h-3.5 w-3.5 text-accent" />
                   <span className="hidden md:inline">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5" />
+                  <Moon className="h-3.5 w-3.5 text-accent" />
                   <span className="hidden md:inline">Dark</span>
                 </>
               )}
@@ -185,7 +183,7 @@ export function App() {
             {canBrowse ? (
               <Link
                 to="/add"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary-bg px-4 py-1.5 text-sm font-medium text-primary-ink transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary-bg px-4 py-1.5 text-sm font-medium text-primary-ink transition-colors hover:bg-primary-bg-hover"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add a tool</span>
@@ -204,7 +202,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-14 pt-10 sm:px-6 sm:pt-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-14 pt-8 sm:px-6 sm:pt-10">
         <Routes>
           <Route
             path="/"
@@ -258,7 +256,7 @@ export function App() {
         </Routes>
       </main>
 
-      <footer className="glass-footer py-5 text-center text-xs text-ink-subtle">
+      <footer className="border-t border-divider bg-section py-5 text-center text-xs text-ink-subtle">
         ToolNest &middot; Curated AI Tools Library
       </footer>
 

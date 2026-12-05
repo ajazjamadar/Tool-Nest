@@ -31,7 +31,7 @@ export function ToolLogo({ name, logoUrl, size = 'md' }: ToolLogoProps) {
   if (logoUrl && !hasImageError) {
     return (
       <div
-        className={`${sizeClass} glass-logo shrink-0 overflow-hidden rounded-xl p-1.5 flex items-center justify-center`}
+        className={`${sizeClass} editorial-logo shrink-0 overflow-hidden rounded-xl p-1.5 flex items-center justify-center`}
       >
         <img
           src={logoUrl}
@@ -47,7 +47,7 @@ export function ToolLogo({ name, logoUrl, size = 'md' }: ToolLogoProps) {
   return (
     <div
       aria-hidden="true"
-      className={`${sizeClass} glass-logo shrink-0 rounded-xl flex items-center justify-center font-serif font-medium tracking-tight text-ink-muted select-none`}
+      className={`${sizeClass} editorial-logo shrink-0 rounded-xl flex items-center justify-center font-editorial font-medium tracking-tight text-ink-muted select-none`}
     >
       {getInitials(name)}
     </div>

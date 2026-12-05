@@ -158,7 +158,7 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           <label htmlFor="tool-name" className="block text-sm font-medium text-ink">
             Name <span className="text-danger">*</span>
           </label>
-          <span className="text-xs text-ink-subtle tabular-nums">
+          <span className="font-mono text-xs text-ink-subtle tabular-nums">
             {values.name.length}/{MAX_NAME_LENGTH}
           </span>
         </div>
@@ -172,10 +172,8 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           value={values.name}
           onChange={(event) => handleFieldChange('name', event.target.value)}
           placeholder="e.g., Perplexity, Cursor, Midjourney"
-          className={`glass-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 ${
-            errors.name
-              ? 'border-danger focus:border-danger focus:ring-danger/15'
-              : 'focus:border-accent focus:ring-accent/15'
+          className={`editorial-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+            errors.name ? 'border-danger' : ''
           }`}
         />
         {errors.name && (
@@ -190,7 +188,7 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           <label htmlFor="tool-description" className="block text-sm font-medium text-ink">
             Short description <span className="text-danger">*</span>
           </label>
-          <span className="text-xs text-ink-subtle tabular-nums">
+          <span className="font-mono text-xs text-ink-subtle tabular-nums">
             {values.short_description.length}/{MAX_DESCRIPTION_LENGTH}
           </span>
         </div>
@@ -204,10 +202,8 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           value={values.short_description}
           onChange={(event) => handleFieldChange('short_description', event.target.value)}
           placeholder="What does this AI tool do and why is it worth keeping?"
-          className={`glass-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 resize-none ${
-            errors.short_description
-              ? 'border-danger focus:border-danger focus:ring-danger/15'
-              : 'focus:border-accent focus:ring-accent/15'
+          className={`editorial-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none resize-none ${
+            errors.short_description ? 'border-danger' : ''
           }`}
         />
         {errors.short_description && (
@@ -230,10 +226,8 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           value={values.website_url}
           onChange={(event) => handleFieldChange('website_url', event.target.value)}
           placeholder="https://example.com"
-          className={`glass-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 ${
-            errors.website_url
-              ? 'border-danger focus:border-danger focus:ring-danger/15'
-              : 'focus:border-accent focus:ring-accent/15'
+          className={`editorial-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+            errors.website_url ? 'border-danger' : ''
           }`}
         />
         {errors.website_url && (
@@ -243,19 +237,19 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
         )}
       </div>
 
-      <div className="glass-chip rounded-xl p-4">
+      <div className="editorial-card rounded-2xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-medium text-ink">
             Logo <span className="text-xs font-normal text-ink-subtle">(optional)</span>
           </span>
 
-          <div className="glass-chip inline-flex rounded-full p-0.5 text-xs font-medium">
+          <div className="editorial-chip inline-flex rounded-full p-0.5 text-xs font-medium">
             <button
               type="button"
               onClick={() => handleModeSwitch('url')}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors ${
                 logoMode === 'url'
-                  ? 'bg-primary-bg text-primary-ink'
+                  ? 'bg-accent-solid text-accent-ink shadow-sm'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -267,7 +261,7 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
               onClick={() => handleModeSwitch('upload')}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors ${
                 logoMode === 'upload'
-                  ? 'bg-primary-bg text-primary-ink'
+                  ? 'bg-accent-solid text-accent-ink shadow-sm'
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -292,10 +286,8 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
                   value={values.logo_url}
                   onChange={(event) => handleFieldChange('logo_url', event.target.value)}
                   placeholder="https://example.com/logo.png"
-                  className={`glass-input w-full rounded-xl px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 ${
-                    errors.logo_url
-                      ? 'border-danger focus:border-danger focus:ring-danger/15'
-                      : 'focus:border-accent focus:ring-accent/15'
+                  className={`editorial-input w-full rounded-xl px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                    errors.logo_url ? 'border-danger' : ''
                   }`}
                 />
                 {errors.logo_url && (
@@ -317,7 +309,7 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
                 <div className="flex flex-wrap items-center gap-2">
                   <label
                     htmlFor="tool-logo-file"
-                    className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-white/85"
+                    className="editorial-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-ink transition-colors"
                   >
                     <ImagePlus className="h-3.5 w-3.5 text-ink-muted" />
                     {logoFile ? 'Change image' : 'Choose image'}
@@ -355,14 +347,14 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="glass-chip rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors disabled:opacity-50"
+          className="editorial-chip rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-5 py-2 text-sm font-medium text-primary-ink transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-6 py-2 text-sm font-medium text-primary-ink transition-colors hover:bg-primary-bg-hover disabled:opacity-60"
         >
           {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
           {editingTool ? 'Save changes' : 'Add tool'}

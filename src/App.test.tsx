@@ -68,24 +68,24 @@ describe('ToolNest Multi-Page App', () => {
     document.documentElement.classList.remove('dark');
   });
 
-  it('toggles between light and dark modes in the header', async () => {
+  it('defaults to dark mode and toggles cleanly between dark and light modes', async () => {
     const user = userEvent.setup();
     mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
 
     renderApp(['/']);
 
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    const toDarkBtn = screen.getByRole('button', { name: /Switch to dark mode/i });
-    await user.click(toDarkBtn);
-
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(localStorage.getItem('toolnest-theme')).toBe('dark');
-
     const toLightBtn = screen.getByRole('button', { name: /Switch to light mode/i });
     await user.click(toLightBtn);
 
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(localStorage.getItem('toolnest-theme')).toBe('light');
+
+    const toDarkBtn = screen.getByRole('button', { name: /Switch to dark mode/i });
+    await user.click(toDarkBtn);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('toolnest-theme')).toBe('dark');
   });
 
   it('renders separate Home, Tools, and About pages via navigation', async () => {
