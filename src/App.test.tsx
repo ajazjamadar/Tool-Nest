@@ -193,6 +193,24 @@ describe('ToolNest Curated Archive App', () => {
     expect(githubLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
+  it('shows only tools with repository URLs in the Repositories view', async () => {
+    const user = userEvent.setup();
+    mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
+
+    renderApp(['/tools']);
+    await screen.findByText('Perplexity');
+
+    await user.click(screen.getByRole('button', { name: 'Repositories (1)' }));
+    expect(screen.getByText('Cursor')).toBeInTheDocument();
+    expect(screen.queryByText('Perplexity')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Open Cursor GitHub repository in a new tab/i }),
+    ).toHaveAttribute('href', 'https://github.com/example/cursor');
+
+    await user.click(screen.getByRole('button', { name: 'AI Tools (2)' }));
+    expect(screen.getByText('Perplexity')).toBeInTheDocument();
+  });
+
   it('shows error state when loading fails and allows retry', async () => {
     const user = userEvent.setup();
     mockFetchTools

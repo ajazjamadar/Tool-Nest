@@ -123,7 +123,7 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
 
 interface EmptyStateProps {
   searchQuery: string;
-  entryType?: 'tool' | 'mcp';
+  entryType?: 'tool' | 'mcp' | 'repositories';
   hasActiveFilter?: boolean;
   onClearFilters: () => void;
 }
@@ -136,8 +136,10 @@ export function EmptyState({
 }: EmptyStateProps) {
   const hasSearch = searchQuery.trim().length > 0;
   const isFiltered = hasSearch || hasActiveFilter;
-  const entryLabel = entryType === 'mcp' ? 'MCP' : 'tool';
-  const entryPlural = entryType === 'mcp' ? 'MCPs' : 'AI tools';
+  const entryLabel =
+    entryType === 'mcp' ? 'MCP' : entryType === 'repositories' ? 'tool with a repository' : 'tool';
+  const entryPlural =
+    entryType === 'mcp' ? 'MCPs' : entryType === 'repositories' ? 'repositories' : 'AI tools';
 
   return (
     <div className="archive-panel mx-auto max-w-md rounded-xl p-10 text-center">
@@ -149,6 +151,8 @@ export function EmptyState({
           ? `No matching ${entryPlural}`
           : entryType === 'mcp'
             ? 'Your ToolNest MCP list is empty'
+            : entryType === 'repositories'
+              ? 'No repositories saved yet'
             : 'Your ToolNest catalog is empty'}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -158,7 +162,9 @@ export function EmptyState({
             ? 'No entries matched the selected category filter.'
             : entryType === 'mcp'
               ? 'Add your first MCP server with a short description and supported apps.'
-              : 'Add your first AI tool to keep its details and links handy.'}
+              : entryType === 'repositories'
+                ? 'Add a repository URL to an AI tool to see it here.'
+                : 'Add your first AI tool to keep its details and links handy.'}
       </p>
 
       <div className="mt-6">
@@ -176,7 +182,7 @@ export function EmptyState({
             className="inline-flex items-center gap-2 rounded-md bg-accent-fill px-5 py-2.5 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-fill-hover"
           >
             <Plus className="h-4 w-4" />
-            Add your first {entryLabel}
+            {entryType === 'repositories' ? 'Add a tool with a repository' : `Add your first ${entryLabel}`}
           </Link>
         )}
       </div>

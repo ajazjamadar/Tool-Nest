@@ -9,6 +9,7 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 - **GitHub Repository & Pro Status**: Add an optional GitHub repository URL on demand and mark paid tools with a Pro badge.
 - **Categories**: Assign each tool to an existing category or create a new category while adding or editing a tool.
 - **MCP Directory**: Add MCP servers with a name, description, and supported apps, then browse them separately from AI tools.
+- **Repositories View**: Quickly find AI tools that have a saved GitHub repository URL.
 - **Add, Edit & Delete**: Modal form for adding/editing tools with inline validation (`http://` / `https://` URL checks and required-field validation) plus delete confirmation.
 - **Logo URL or File Upload**: Paste an image URL or upload an image (PNG, JPG, WebP, GIF, SVG up to 2 MB) to Supabase Storage.
 - **Instant Search**: Filter tools by name or short description.
