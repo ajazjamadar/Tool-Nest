@@ -33,7 +33,7 @@ export function AboutPage({ toolCount, canBrowse }: AboutPageProps) {
             </p>
             <h1
               id="about-tool-heading"
-              className="mt-1.5 font-sans text-3xl leading-[1.08] tracking-tight text-ink sm:text-4xl"
+              className="mt-1.5 font-sans text-3xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-4xl"
             >
               About ToolNest
             </h1>
@@ -110,7 +110,7 @@ export function AboutPage({ toolCount, canBrowse }: AboutPageProps) {
             </p>
             <h2
               id="about-developer-heading"
-              className="mt-1.5 font-sans text-3xl leading-[1.08] tracking-tight text-ink sm:text-4xl"
+              className="mt-1.5 font-sans text-3xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-4xl"
             >
               Md Ejazuddin Jamadar
             </h2>

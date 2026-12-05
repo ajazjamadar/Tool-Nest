@@ -39,11 +39,7 @@ export function ToolNestMark() {
   );
 }
 
-interface ArchiveCardsArtworkProps {
-  toolCount?: number;
-}
-
-export function ArchiveCardsArtwork({ toolCount }: ArchiveCardsArtworkProps) {
+export function ArchiveCardsArtwork() {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -169,11 +165,6 @@ export function ArchiveCardsArtwork({ toolCount }: ArchiveCardsArtworkProps) {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent-border bg-accent-tint text-accent">
             <Sparkles className="h-4 w-4" />
           </div>
-          {typeof toolCount === 'number' && (
-            <span className="font-mono text-[11px] text-ink-subtle tabular-nums">
-              {toolCount} {toolCount === 1 ? 'entry' : 'entries'}
-            </span>
-          )}
         </div>
 
         <div>

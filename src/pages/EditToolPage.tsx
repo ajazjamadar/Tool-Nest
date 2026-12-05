@@ -55,7 +55,7 @@ export function EditToolPage({
     return (
       <section aria-labelledby="edit-tool-heading" className="mx-auto max-w-2xl">
         <div className="archive-panel rounded-xl p-8 text-center">
-          <h1 id="edit-tool-heading" className="font-sans text-2xl text-ink">
+          <h1 id="edit-tool-heading" className="font-sans text-2xl font-semibold text-ink">
             Tool entry not found
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
@@ -81,7 +81,7 @@ export function EditToolPage({
           </p>
           <h1
             id="edit-tool-heading"
-            className="mt-1.5 font-sans text-3xl tracking-tight text-ink sm:text-4xl"
+            className="mt-1.5 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
           >
             Edit {editingTool.name}
           </h1>

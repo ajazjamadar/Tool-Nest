@@ -40,7 +40,7 @@ export function AddToolPage({
           </p>
           <h1
             id="add-tool-heading"
-            className="mt-1.5 font-sans text-3xl tracking-tight text-ink sm:text-4xl"
+            className="mt-1.5 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
           >
             Add a new AI tool
           </h1>

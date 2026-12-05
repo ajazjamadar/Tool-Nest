@@ -70,7 +70,7 @@ export function ToolsPage({
         </p>
         <h1
           id="tools-heading"
-          className="mt-2 font-sans text-4xl tracking-tight text-ink sm:text-5xl"
+          className="mt-2 font-sans text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl"
         >
           Your AI tools, all in one place.
         </h1>
@@ -175,7 +175,15 @@ export function ToolsPage({
             onClearFilters={handleClearFilters}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${
+              visibleTools.length === 1
+                ? 'max-w-2xl'
+                : visibleTools.length === 2
+                  ? 'lg:grid-cols-2'
+                  : 'lg:grid-cols-3'
+            }`}
+          >
             {visibleTools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} onDelete={onRequestDelete} />
             ))}

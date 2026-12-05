@@ -145,10 +145,10 @@ export function EmptyState({
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
         {hasSearch
-          ? `No entries matched "${searchQuery.trim()}". Try a different keyword or reset filters.`
+          ? `No entries matched "${searchQuery.trim()}". Try another search or clear the filters.`
           : hasActiveFilter
             ? 'No entries matched the selected category filter.'
-            : 'Begin cataloging useful AI tools with their logo, description, and website link.'}
+            : 'Add your first AI tool to keep its details and links handy.'}
       </p>
 
       <div className="mt-6">

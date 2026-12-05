@@ -71,7 +71,7 @@ export function HomePage({ tools, isLoading, canBrowse }: HomePageProps) {
         </div>
 
         <div className="rounded-2xl border border-divider bg-surface-2/50 px-2 py-3 sm:px-4">
-          <ArchiveCardsArtwork toolCount={!isLoading && canBrowse ? tools.length : undefined} />
+          <ArchiveCardsArtwork />
         </div>
       </section>
 
