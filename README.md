@@ -46,6 +46,8 @@ This script creates:
 
 3. Paste those values into `.env` (never commit `.env` to git).
 
+   *(Note: If you connect Supabase through Vercel's official integration, Vercel automatically provides `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` — ToolNest supports both `VITE_SUPABASE_*` and `NEXT_PUBLIC_SUPABASE_*` automatically.)*
+
 ---
 
 ## 3. Run Locally
@@ -73,5 +75,5 @@ Open the local URL printed by Vite (typically `http://localhost:5173`).
 
 1. Push this repository to GitHub/GitLab/Bitbucket.
 2. Import the repository in [Vercel](https://vercel.com/) (Vercel automatically detects Vite).
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Project Settings -> Environment Variables** in Vercel.
+3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Project Settings -> Environment Variables** in Vercel (or link Supabase via Vercel's integration, which sets `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
 4. Deploy.
