@@ -55,8 +55,14 @@ alter table public.tools
 alter table public.tools
   add constraint tools_website_url_check
   check (
-    (entry_type = 'mcp' and website_url is null)
-    or (entry_type = 'tool' and website_url is not null and website_url ~* '^https?://')
+    (entry_type = 'mcp' and website_url is null and github_url is null)
+    or (
+      entry_type = 'tool'
+      and (
+        (website_url is not null and website_url ~* '^https?://')
+        or (github_url is not null and github_url ~* '^https?://')
+      )
+    )
   );
 
 create index if not exists tools_created_at_idx

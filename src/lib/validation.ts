@@ -127,9 +127,9 @@ export function validateToolForm(
       errors.category = `Category must be ${MAX_CATEGORY_LENGTH} characters or fewer.`;
     }
 
-    if (!trimmedWebsite) {
-      errors.website_url = 'Website link is required.';
-    } else if (!isValidHttpUrl(trimmedWebsite)) {
+    if (!trimmedWebsite && !trimmedGitHubUrl) {
+      errors.website_url = 'Add a website URL or a GitHub repository URL.';
+    } else if (trimmedWebsite && !isValidHttpUrl(trimmedWebsite)) {
       errors.website_url = 'Enter a valid URL starting with http:// or https://.';
     }
 

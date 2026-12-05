@@ -42,7 +42,7 @@ describe('isValidGitHubRepositoryUrl', () => {
 });
 
 describe('validateToolForm', () => {
-  it('requires name, short_description, and valid website_url', () => {
+  it('requires name, short_description, and at least one valid URL', () => {
     const errors = validateToolForm({
       entry_type: 'tool',
       name: '   ',
@@ -57,8 +57,24 @@ describe('validateToolForm', () => {
 
     expect(errors.name).toBeDefined();
     expect(errors.short_description).toBeDefined();
-    expect(errors.website_url).toBeDefined();
+    expect(errors.website_url).toBe('Enter a valid URL starting with http:// or https://.');
     expect(errors.logo_url).toBeUndefined();
+  });
+
+  it('requires a website or GitHub repository URL for AI tools', () => {
+    const errors = validateToolForm({
+      entry_type: 'tool',
+      name: 'Tool',
+      short_description: 'An AI tool.',
+      website_url: '',
+      logo_url: '',
+      github_url: '',
+      category: 'Coding',
+      available_in: '',
+      is_premium: false,
+    });
+
+    expect(errors.website_url).toBe('Add a website URL or a GitHub repository URL.');
   });
 
   it('validates optional logo_url when provided in url mode', () => {
@@ -89,6 +105,22 @@ describe('validateToolForm', () => {
       logo_url: '',
       github_url: '',
       category: 'Research',
+      available_in: '',
+      is_premium: false,
+    });
+
+    expect(errors).toEqual({});
+  });
+
+  it('accepts a GitHub repository URL without a website URL', () => {
+    const errors = validateToolForm({
+      entry_type: 'tool',
+      name: 'Tool',
+      short_description: 'An AI tool.',
+      website_url: '',
+      logo_url: '',
+      github_url: 'https://github.com/owner/repo',
+      category: 'Coding',
       available_in: '',
       is_premium: false,
     });

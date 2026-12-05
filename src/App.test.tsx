@@ -276,7 +276,7 @@ describe('ToolNest Curated Archive App', () => {
       name: 'Runway',
       logo_url: null,
       short_description: 'Generative video creation suite.',
-      website_url: 'https://runwayml.com',
+      website_url: null,
       github_url: 'https://github.com/runwayml/runway',
       category: 'Video Generation',
       available_in: [],
@@ -296,7 +296,9 @@ describe('ToolNest Curated Archive App', () => {
     await user.click(screen.getByRole('button', { name: /^Add tool$/i }));
     expect(screen.getByText('Name is required.')).toBeInTheDocument();
     expect(screen.getByText('Short description is required.')).toBeInTheDocument();
-    expect(screen.getByText('Website link is required.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Add a website URL or a GitHub repository URL.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('Choose or add a category.')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Name/i), 'Runway');
@@ -309,8 +311,7 @@ describe('ToolNest Curated Archive App', () => {
       screen.getByLabelText(/Short description/i),
       'Generative video creation suite.',
     );
-    await user.type(screen.getByLabelText(/Website link/i), 'https://runwayml.com');
-    await user.click(screen.getByRole('button', { name: /Add a repository/i }));
+    await user.click(screen.getByRole('button', { name: /Add a repository URL/i }));
     await user.type(screen.getByLabelText(/^Repository URL$/i), 'https://github.com/runwayml/runway');
     await user.click(screen.getByLabelText(/Mark as Pro/i));
 
@@ -322,7 +323,7 @@ describe('ToolNest Curated Archive App', () => {
           entry_type: 'tool',
           name: 'Runway',
           short_description: 'Generative video creation suite.',
-          website_url: 'https://runwayml.com',
+          website_url: '',
           logo_url: '',
           github_url: 'https://github.com/runwayml/runway',
           category: 'Video Generation',
@@ -336,6 +337,9 @@ describe('ToolNest Curated Archive App', () => {
     expect(await screen.findByText('Runway')).toBeInTheDocument();
     expect(screen.getByText('Video Generation')).toBeInTheDocument();
     expect(screen.getByText('Pro')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Open Runway repository in a new tab/i }),
+    ).toHaveAttribute('href', 'https://github.com/runwayml/runway');
     expect(
       screen.getByRole('link', { name: /Open Runway GitHub repository in a new tab/i }),
     ).toHaveAttribute('href', 'https://github.com/runwayml/runway');

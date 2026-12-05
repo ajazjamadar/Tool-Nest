@@ -4,9 +4,9 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 
 ## Features
 
-- **Tool Cards**: Displays each tool's logo (or monogram fallback), name, short description, and external website link.
-- **Safe External Links**: Clicking a tool card opens its website in a new tab with `rel="noopener noreferrer"`.
-- **GitHub Repository & Pro Status**: Add an optional GitHub repository URL on demand and mark paid tools with a Pro badge.
+- **Tool Cards**: Displays each tool's logo (or monogram fallback), name, short description, and website or repository link.
+- **Safe External Links**: Clicking a tool card opens its website, or its repository when no website is provided, in a new tab with `rel="noopener noreferrer"`.
+- **Website or GitHub Repository & Pro Status**: Add either a website URL or GitHub repository URL (or both), and mark paid tools with a Pro badge.
 - **Categories**: Assign each tool to an existing category or create a new category while adding or editing a tool.
 - **MCP Directory**: Add MCP servers with a name, description, and supported apps, then browse them separately from AI tools.
 - **Repositories View**: Quickly find AI tools that have a saved GitHub repository URL.
@@ -30,11 +30,11 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 2. Open **SQL Editor** in your Supabase project, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql), and run it.
 
 This script creates:
-- `public.tools` table (`id`, `entry_type`, `name`, `logo_url`, `short_description`, `website_url`, `github_url`, `category`, `available_in`, `is_premium`, `created_at`, `updated_at`) with length/URL check constraints and an `updated_at` trigger. AI tools require a website; MCP entries do not.
+- `public.tools` table (`id`, `entry_type`, `name`, `logo_url`, `short_description`, `website_url`, `github_url`, `category`, `available_in`, `is_premium`, `created_at`, `updated_at`) with length/URL check constraints and an `updated_at` trigger. AI tools require a valid website or GitHub repository URL; MCP entries do not require links.
 - Row Level Security (RLS) policies allowing read, insert, update, and delete access for a personal/single-workspace catalog. *(If you later add user accounts, update these policies to require `authenticated` users.)*
 - A public `tool-logos` Storage bucket (2 MB limit, image MIME types only) and storage access policies for uploaded logos.
 
-For an existing database, rerun [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It adds missing GitHub, Premium, category, MCP type, and supported-app fields without changing existing tool entries, then refreshes the API schema cache.
+For an existing database, rerun [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It adds missing GitHub, Premium, category, MCP type, and supported-app fields, updates the URL constraints to allow AI tools with either a website or GitHub repository URL, then refreshes the API schema cache.
 
 ---
 

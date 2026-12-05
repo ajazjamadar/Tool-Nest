@@ -99,8 +99,15 @@ export function ToolForm({
 
   const handleFieldChange = (field: keyof ToolFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    if (
+      errors[field] ||
+      ((field === 'website_url' || field === 'github_url') && errors.website_url)
+    ) {
+      setErrors((prev) => ({
+        ...prev,
+        [field]: undefined,
+        ...(field === 'website_url' || field === 'github_url' ? { website_url: undefined } : {}),
+      }));
     }
     if (submitError) {
       setSubmitError(null);
@@ -406,7 +413,7 @@ export function ToolForm({
       {!isMcp && (
         <div>
           <label htmlFor="tool-website" className="block text-sm font-medium text-ink">
-            Website link <span className="text-accent">*</span>
+            Website URL <span className="text-xs font-normal text-ink-subtle">(optional)</span>
           </label>
           <div className="relative mt-1.5">
             <Link2
@@ -416,7 +423,6 @@ export function ToolForm({
             <input
               id="tool-website"
               type="url"
-              required
               aria-invalid={Boolean(errors.website_url)}
               aria-describedby={errors.website_url ? 'tool-website-error' : undefined}
               value={values.website_url}
@@ -432,6 +438,9 @@ export function ToolForm({
               {errors.website_url}
             </p>
           )}
+          <p className="mt-1.5 text-xs text-ink-subtle">
+            Add a website URL or a GitHub repository URL. At least one is required.
+          </p>
         </div>
       )}
 
@@ -445,7 +454,7 @@ export function ToolForm({
             className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
           >
             <Plus className="h-4 w-4" />
-            {isGitHubFieldVisible ? 'Hide repository' : 'Add a repository'}
+            {isGitHubFieldVisible ? 'Hide repository' : 'Add a repository URL'}
           </button>
           {isGitHubFieldVisible && (
             <div id="tool-github-field" className="mt-2">

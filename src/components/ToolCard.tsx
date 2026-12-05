@@ -15,6 +15,8 @@ export function ToolCard({ tool, onDelete }: ToolCardProps) {
     tool.website_url && isValidHttpUrl(tool.website_url) ? tool.website_url : undefined;
   const safeGitHubHref =
     tool.github_url && isValidHttpUrl(tool.github_url) ? tool.github_url : undefined;
+  const primaryHref = safeHref ?? safeGitHubHref;
+  const primaryLinkLabel = safeHref ? 'Visit website' : 'Visit repository';
   const hostname = tool.website_url ? getDisplayHostname(tool.website_url) : null;
   const topicLabel = getPrimaryTopicLabel(tool);
 
@@ -57,10 +59,10 @@ export function ToolCard({ tool, onDelete }: ToolCardProps) {
         </div>
       ) : (
         <a
-          href={safeHref}
+          href={primaryHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Open ${tool.name} website in a new tab`}
+          aria-label={`Open ${tool.name} ${safeHref ? 'website' : 'repository'} in a new tab`}
           className="flex flex-1 flex-col rounded-t-xl p-5 focus:outline-none"
         >
           <div className="flex items-start gap-3.5">
@@ -98,7 +100,7 @@ export function ToolCard({ tool, onDelete }: ToolCardProps) {
           </p>
 
           <div className="mt-auto flex items-center gap-1 pt-4 text-xs font-medium text-accent">
-            <span className="underline-offset-4 group-hover:underline">Visit website</span>
+            <span className="underline-offset-4 group-hover:underline">{primaryLinkLabel}</span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
         </a>

@@ -133,7 +133,7 @@ export async function createTool(
     name: values.name.trim(),
     logo_url: resolvedLogoUrl,
     short_description: values.short_description.trim(),
-    website_url: isMcp ? null : values.website_url.trim(),
+    website_url: isMcp ? null : values.website_url.trim() || null,
     github_url: isMcp ? null : values.github_url.trim() || null,
     category: isMcp ? null : values.category.trim(),
     available_in: isMcp
@@ -178,7 +178,7 @@ export async function updateTool(
     name: values.name.trim(),
     logo_url: resolvedLogoUrl,
     short_description: values.short_description.trim(),
-    website_url: isMcp ? null : values.website_url.trim(),
+    website_url: isMcp ? null : values.website_url.trim() || null,
     github_url: isMcp ? null : values.github_url.trim() || null,
     category: isMcp ? null : values.category.trim(),
     available_in: isMcp
