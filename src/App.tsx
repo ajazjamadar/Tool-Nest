@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Layers, Plus, Search, X } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import type { ToolEntry, ToolFormValues } from './types/tool';
 import { isSupabaseConfigured } from './lib/supabase';
 import { createTool, deleteTool, fetchTools, updateTool } from './lib/toolsApi';
@@ -86,26 +86,23 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-              <Layers className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-                ToolNest
-              </h1>
-              <p className="text-xs text-slate-500">Your personal AI tools directory</p>
-            </div>
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <header className="border-b border-rule bg-card">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
+          <div className="min-w-0">
+            <h1 className="font-serif text-2xl font-medium tracking-tight text-ink sm:text-[28px] leading-none">
+              ToolNest
+            </h1>
+            <p className="mt-1.5 text-xs text-ink-subtle sm:text-sm">
+              A personal field guide to useful AI tools
+            </p>
           </div>
 
           <button
             type="button"
             onClick={handleOpenAddModal}
             disabled={!isSupabaseConfigured}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Plus className="h-4 w-4" />
             <span>Add tool</span>
@@ -114,11 +111,14 @@ export function App() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <section className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <section
+          aria-label="Directory controls"
+          className="mb-7 flex flex-col gap-3 border-b border-rule pb-5 sm:flex-row sm:items-center sm:justify-between"
+        >
           <div className="relative flex-1 max-w-md">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
             />
             <input
               type="search"
@@ -127,14 +127,14 @@ export function App() {
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search by name or description..."
               disabled={!isSupabaseConfigured && Boolean(loadError)}
-              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-100"
+              className="w-full rounded-sm border border-rule-strong bg-card py-2 pl-9 pr-9 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-stone/70 disabled:cursor-not-allowed"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-ink-subtle transition-colors hover:bg-stone hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -142,12 +142,12 @@ export function App() {
           </div>
 
           {!isLoading && !loadError && (
-            <p className="text-sm text-slate-500">
+            <p className="text-xs font-medium uppercase tracking-wider text-ink-subtle tabular-nums">
               {searchQuery.trim()
-                ? `Showing ${filteredTools.length} of ${tools.length} ${
-                    tools.length === 1 ? 'tool' : 'tools'
+                ? `${filteredTools.length} of ${tools.length} ${
+                    tools.length === 1 ? 'entry' : 'entries'
                   }`
-                : `${tools.length} ${tools.length === 1 ? 'tool' : 'tools'} cataloged`}
+                : `${tools.length} ${tools.length === 1 ? 'entry' : 'entries'}`}
             </p>
           )}
         </section>
@@ -180,8 +180,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-        ToolNest &mdash; Catalog and organize AI tools you discover.
+      <footer className="border-t border-rule bg-card py-5 text-center text-xs text-ink-subtle">
+        ToolNest &middot; Curated AI Tools Directory
       </footer>
 
       <ToolFormModal

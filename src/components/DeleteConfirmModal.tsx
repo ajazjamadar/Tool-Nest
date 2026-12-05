@@ -48,25 +48,25 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
       onClick={() => {
         if (!isDeleting) onCancel();
       }}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-md border border-rule-strong bg-card p-6 shadow-sm"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-danger-rule bg-danger-tint text-danger">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-base font-semibold text-slate-900">
+            <h2 id={titleId} className="font-serif text-lg font-medium text-ink">
               Delete &ldquo;{tool.name}&rdquo;?
             </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
-              This will permanently remove the tool from your ToolNest directory.
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+              This will permanently remove this entry from your ToolNest directory.
             </p>
           </div>
         </div>
@@ -74,18 +74,18 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            className="mt-4 rounded-sm border border-danger-rule bg-danger-tint px-3.5 py-2.5 text-sm text-danger"
           >
             {error}
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-end gap-2.5">
+        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-rule pt-4">
           <button
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+            className="rounded-sm border border-rule-strong bg-card px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone disabled:opacity-50"
           >
             Cancel
           </button>
@@ -93,7 +93,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             type="button"
             onClick={handleConfirm}
             disabled={isDeleting}
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-sm bg-danger px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:opacity-60"
           >
             {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
             Delete tool
