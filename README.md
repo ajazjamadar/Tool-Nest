@@ -32,7 +32,7 @@ This script creates:
 - Row Level Security (RLS) policies allowing read, insert, update, and delete access for a personal/single-workspace catalog. *(If you later add user accounts, update these policies to require `authenticated` users.)*
 - A public `tool-logos` Storage bucket (2 MB limit, image MIME types only) and storage access policies for uploaded logos.
 
-For an existing database, rerun this script to add the category column without changing existing tool entries.
+For an existing database, rerun this script to add any missing GitHub repository, Premium status, and category columns without changing existing tool entries.
 
 ---
 

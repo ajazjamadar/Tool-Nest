@@ -243,32 +243,37 @@ export function ToolForm({
             </button>
           </div>
         ) : (
-          <select
-            id="tool-category"
-            required
-            aria-invalid={Boolean(errors.category)}
-            aria-describedby={errors.category ? 'tool-category-error' : undefined}
-            value={values.category}
-            onChange={(event) => {
-              if (event.target.value === '__add_category__') {
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            <select
+              id="tool-category"
+              required
+              aria-invalid={Boolean(errors.category)}
+              aria-describedby={errors.category ? 'tool-category-error' : undefined}
+              value={values.category}
+              onChange={(event) => handleFieldChange('category', event.target.value)}
+              className={`archive-input min-w-0 flex-1 rounded-md px-3.5 py-2.5 text-sm text-ink focus:outline-none ${
+                errors.category ? 'border-danger' : ''
+              }`}
+            >
+              <option value="">Select a category</option>
+              {categories.map((category) => (
+                <option key={category.toLowerCase()} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => {
                 setIsAddingCategory(true);
                 handleFieldChange('category', '');
-              } else {
-                handleFieldChange('category', event.target.value);
-              }
-            }}
-            className={`archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink focus:outline-none ${
-              errors.category ? 'border-danger' : ''
-            }`}
-          >
-            <option value="">Select a category</option>
-            {categories.map((category) => (
-              <option key={category.toLowerCase()} value={category}>
-                {category}
-              </option>
-            ))}
-            <option value="__add_category__">+ Add a new category</option>
-          </select>
+              }}
+              className="archive-chip inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium text-ink"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add category
+            </button>
+          </div>
         )}
         {errors.category && (
           <p id="tool-category-error" className="mt-1.5 text-xs text-danger">

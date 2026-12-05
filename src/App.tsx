@@ -3,7 +3,7 @@ import { ArrowUpRight, Github, Linkedin, Mail, Menu, Moon, Sun, X } from 'lucide
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import type { ToolEntry, ToolFormValues } from './types/tool';
 import { isSupabaseConfigured } from './lib/supabase';
-import { getAvailableTopics } from './lib/validation';
+import { getCategoryOptions } from './lib/validation';
 import {
   createTool,
   deleteTool,
@@ -124,7 +124,7 @@ export function App() {
   };
 
   const canBrowse = isSupabaseConfigured && !loadError;
-  const categories = getAvailableTopics(tools).map((topic) => topic.label);
+  const categories = getCategoryOptions(tools);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `border-b py-1 text-sm font-medium transition-colors ${

@@ -280,7 +280,9 @@ describe('ToolNest Curated Archive App', () => {
     expect(screen.getByText('Choose or add a category.')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Name/i), 'Runway');
-    await user.selectOptions(screen.getByLabelText(/^Category/), '__add_category__');
+    expect(screen.getByRole('button', { name: /Add category/i })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Coding' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Add category/i }));
     await user.type(screen.getByLabelText(/^Category/), 'Video Generation');
     await user.type(
       screen.getByLabelText(/Short description/i),

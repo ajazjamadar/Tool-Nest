@@ -236,6 +236,14 @@ export function getAvailableTopics(tools: ToolEntry[]): TopicCount[] {
   return [...predefinedTopics, ...customTopics];
 }
 
+export function getCategoryOptions(tools: ToolEntry[]): string[] {
+  const customCategories = getAvailableTopics(tools)
+    .filter((topic) => topic.id.startsWith('custom:'))
+    .map((topic) => topic.label);
+
+  return [...TOPIC_DEFINITIONS.map((topic) => topic.label), ...customCategories];
+}
+
 /**
  * Filters tools case-insensitively by name or short description.
  */

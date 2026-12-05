@@ -3,6 +3,7 @@ import {
   browseTools,
   filterTools,
   getAvailableTopics,
+  getCategoryOptions,
   getDisplayHostname,
   getPrimaryTopicLabel,
   getToolTopicIds,
@@ -181,6 +182,8 @@ describe('filterTools & getDisplayHostname', () => {
   it('uses a saved custom category instead of inferred topics for browsing', () => {
     const categorizedTool = { ...sampleTools[0], category: 'Video Generation' };
 
+    expect(getCategoryOptions([categorizedTool])).toContain('Coding');
+    expect(getCategoryOptions([categorizedTool])).toContain('Video Generation');
     expect(getPrimaryTopicLabel(categorizedTool)).toBe('Video Generation');
     expect(getToolTopicIds(categorizedTool)).toEqual(['custom:video generation']);
     expect(getAvailableTopics([categorizedTool])).toEqual([
