@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { CheckCircle2, Search, X } from 'lucide-react';
 import type { ToolEntry } from '../types/tool';
 import {
   browseTools,
@@ -15,6 +15,8 @@ interface ToolsPageProps {
   loadError: string | null;
   errorVariant: 'config' | 'schema' | 'network';
   canBrowse: boolean;
+  notice: string | null;
+  onDismissNotice: () => void;
   onRetry: () => void;
   onRequestDelete: (tool: ToolEntry) => void;
 }
@@ -25,6 +27,8 @@ export function ToolsPage({
   loadError,
   errorVariant,
   canBrowse,
+  notice,
+  onDismissNotice,
   onRetry,
   onRequestDelete,
 }: ToolsPageProps) {
@@ -59,123 +63,109 @@ export function ToolsPage({
   };
 
   return (
-    <section
-      aria-labelledby="tools-heading"
-      className="editorial-container relative overflow-hidden rounded-2xl p-6 sm:rounded-[28px] sm:p-10"
-    >
-      <div
-        aria-hidden="true"
-        className="editorial-glow pointer-events-none absolute right-0 top-0 h-64 w-64 translate-x-1/4 -translate-y-1/4 rounded-full blur-3xl"
-      />
+    <section aria-labelledby="tools-heading" className="space-y-7">
+      <div className="archive-enter-1 border-b border-divider pb-6">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
+          Tools Directory
+        </p>
+        <h1
+          id="tools-heading"
+          className="mt-2 font-sans text-4xl tracking-tight text-ink sm:text-5xl"
+        >
+          Your AI tools, all in one place.
+        </h1>
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+          Search your collection by name or description, filter by topic, and open saved links.
+        </p>
+      </div>
 
-      <div className="relative">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-tint px-3.5 py-1 text-[11px] font-medium uppercase tracking-widest text-accent tabular-nums">
-            {!isLoading && !loadError
-              ? `Tools Directory · ${tools.length} ${tools.length === 1 ? 'tool' : 'tools'}`
-              : 'Tools Directory'}
-          </p>
-          <h1
-            id="tools-heading"
-            className="mt-4 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl lg:text-[42px] leading-[1.12]"
+      {notice && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-lg border border-success-border bg-success-tint px-4 py-3 text-sm text-success"
+        >
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{notice}</span>
+          </span>
+          <button
+            type="button"
+            onClick={onDismissNotice}
+            aria-label="Dismiss message"
+            className="rounded-sm p-1 opacity-75 hover:opacity-100"
           >
-            A quiet index of useful AI tools.
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
-            Browse AI products by topic or keyword, see what each tool is built for, and keep your
-            personal collection organized in one place.
-          </p>
+            <X className="h-4 w-4" />
+          </button>
         </div>
+      )}
 
-        <div className="mt-9 mb-8 space-y-4 border-b border-divider pb-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 max-w-lg">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-              />
-              <input
-                type="search"
-                aria-label="Search tools by name or description"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search by name or description..."
-                disabled={!canBrowse}
-                className="editorial-input w-full rounded-full py-2.5 pl-10 pr-10 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-subtle transition-colors hover:text-ink"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between gap-3 sm:justify-end">
-              {!isLoading && !loadError && (
-                <p className="font-mono text-xs text-ink-subtle tabular-nums">
-                  Showing {visibleTools.length} of {tools.length}
-                </p>
-              )}
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted">
-                <span>Sort</span>
-                <select
-                  aria-label="Sort tools"
-                  value={sortBy}
-                  disabled={!canBrowse}
-                  onChange={(event) => setSortBy(event.target.value as SortOption)}
-                  className="editorial-chip rounded-full px-3.5 py-1.5 text-xs font-medium text-ink transition-colors focus:outline-none disabled:opacity-50"
-                >
-                  <option value="newest">Newest</option>
-                  <option value="alphabetical">A &ndash; Z</option>
-                </select>
-              </label>
-            </div>
-          </div>
-
-          {!isLoading && !loadError && tools.length > 0 && (
-            <div
-              role="group"
-              aria-label="Browse by category"
-              className="flex items-center gap-2 overflow-x-auto pb-1"
-            >
+      <div className="archive-enter-2 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 max-w-xl">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+            />
+            <input
+              type="search"
+              aria-label="Search tools by name or description"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search tools by name or description"
+              disabled={!canBrowse}
+              className="archive-input w-full rounded-md py-2.5 pl-10 pr-10 text-sm text-ink placeholder:text-ink-subtle focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => setActiveTopicId('all')}
-                aria-pressed={activeTopicId === 'all'}
-                className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium tracking-wide transition-colors tabular-nums ${
-                  activeTopicId === 'all'
-                    ? 'bg-accent-solid text-accent-ink shadow-sm'
-                    : 'editorial-chip text-ink-muted hover:text-ink'
-                }`}
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-ink-subtle hover:text-ink"
               >
-                All ({tools.length})
+                <X className="h-4 w-4" />
               </button>
-              {availableTopics.map((topic) => (
-                <button
-                  key={topic.id}
-                  type="button"
-                  onClick={() => setActiveTopicId(topic.id)}
-                  aria-pressed={activeTopicId === topic.id}
-                  className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium tracking-wide transition-colors tabular-nums ${
-                    activeTopicId === topic.id
-                      ? 'bg-accent-solid text-accent-ink shadow-sm'
-                      : 'editorial-chip text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {topic.label} ({topic.count})
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="Sort tools"
+              value={sortBy}
+              disabled={!canBrowse}
+              onChange={(event) => setSortBy(event.target.value as SortOption)}
+              className="archive-chip rounded-md px-3.5 py-2 text-xs font-medium text-ink focus:outline-none disabled:opacity-50"
+            >
+              <option value="newest">Newest</option>
+              <option value="alphabetical">A &ndash; Z</option>
+            </select>
+
+            <select
+              aria-label="Filter by category"
+              value={activeTopicId}
+              disabled={!canBrowse || tools.length === 0}
+              onChange={(event) => setActiveTopicId(event.target.value)}
+              className="archive-chip rounded-md px-3.5 py-2 text-xs font-medium text-ink focus:outline-none disabled:opacity-50"
+            >
+              <option value="all">All ({tools.length})</option>
+              {availableTopics.map((topic) => (
+                <option key={topic.id} value={topic.id}>
+                  {topic.label} ({topic.count})
+                </option>
+              ))}
+            </select>
+
+            {!isLoading && !loadError && (
+              <p className="pl-1 text-xs text-ink-subtle tabular-nums">
+                Showing {visibleTools.length} of {tools.length}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="archive-enter-3">
         {isLoading ? (
-          <LoadingGrid />
+          <LoadingGrid count={6} />
         ) : loadError ? (
           <ErrorState message={loadError} variant={errorVariant} onRetry={onRetry} />
         ) : visibleTools.length === 0 ? (
@@ -185,7 +175,7 @@ export function ToolsPage({
             onClearFilters={handleClearFilters}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleTools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} onDelete={onRequestDelete} />
             ))}

@@ -79,6 +79,19 @@ export function isValidHttpUrl(value: string): boolean {
 }
 
 /**
+ * Checks whether a URL points to a GitHub repository.
+ */
+export function isValidGitHubRepositoryUrl(value: string): boolean {
+  if (!isValidHttpUrl(value)) {
+    return false;
+  }
+
+  const parsed = new URL(value.trim());
+  const pathSegments = parsed.pathname.split('/').filter(Boolean);
+  return parsed.hostname.toLowerCase() === 'github.com' && pathSegments.length >= 2;
+}
+
+/**
  * Validates the tool form fields and returns a map of field-level error messages.
  */
 export function validateToolForm(
@@ -89,6 +102,7 @@ export function validateToolForm(
   const trimmedName = values.name.trim();
   const trimmedDescription = values.short_description.trim();
   const trimmedWebsite = values.website_url.trim();
+  const trimmedGitHubUrl = values.github_url.trim();
   const trimmedLogoUrl = values.logo_url.trim();
 
   if (!trimmedName) {
@@ -107,6 +121,10 @@ export function validateToolForm(
     errors.website_url = 'Website link is required.';
   } else if (!isValidHttpUrl(trimmedWebsite)) {
     errors.website_url = 'Enter a valid URL starting with http:// or https://.';
+  }
+
+  if (trimmedGitHubUrl && !isValidGitHubRepositoryUrl(trimmedGitHubUrl)) {
+    errors.github_url = 'Enter a valid GitHub repository URL, such as https://github.com/owner/repo.';
   }
 
   if (options?.logoMode === 'upload') {

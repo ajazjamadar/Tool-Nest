@@ -5,6 +5,7 @@ import {
   getAvailableTopics,
   getDisplayHostname,
   getPrimaryTopicLabel,
+  isValidGitHubRepositoryUrl,
   isValidHttpUrl,
   MAX_LOGO_FILE_BYTES,
   validateLogoFile,
@@ -28,6 +29,16 @@ describe('isValidHttpUrl', () => {
   });
 });
 
+describe('isValidGitHubRepositoryUrl', () => {
+  it('accepts repository URLs and rejects non-repository or non-GitHub URLs', () => {
+    expect(isValidGitHubRepositoryUrl('https://github.com/owner/repo')).toBe(true);
+    expect(isValidGitHubRepositoryUrl('https://github.com/owner/repo/tree/main')).toBe(true);
+    expect(isValidGitHubRepositoryUrl('https://example.com/owner/repo')).toBe(false);
+    expect(isValidGitHubRepositoryUrl('https://github.com/owner')).toBe(false);
+    expect(isValidGitHubRepositoryUrl('')).toBe(false);
+  });
+});
+
 describe('validateToolForm', () => {
   it('requires name, short_description, and valid website_url', () => {
     const errors = validateToolForm({
@@ -35,6 +46,8 @@ describe('validateToolForm', () => {
       short_description: '',
       website_url: 'not-a-url',
       logo_url: '',
+      github_url: '',
+      is_premium: false,
     });
 
     expect(errors.name).toBeDefined();
@@ -50,6 +63,8 @@ describe('validateToolForm', () => {
         short_description: 'AI-powered answer engine.',
         website_url: 'https://www.perplexity.ai',
         logo_url: 'invalid-logo-url',
+        github_url: '',
+        is_premium: false,
       },
       { logoMode: 'url' },
     );
@@ -63,9 +78,24 @@ describe('validateToolForm', () => {
       short_description: 'AI-powered answer engine with citations.',
       website_url: 'https://www.perplexity.ai',
       logo_url: '',
+      github_url: '',
+      is_premium: false,
     });
 
     expect(errors).toEqual({});
+  });
+
+  it('validates an optional GitHub repository URL', () => {
+    const errors = validateToolForm({
+      name: 'Tool',
+      short_description: 'An AI tool.',
+      website_url: 'https://example.com',
+      logo_url: '',
+      github_url: 'https://github.com/owner',
+      is_premium: false,
+    });
+
+    expect(errors.github_url).toBeDefined();
   });
 });
 
@@ -92,6 +122,8 @@ describe('filterTools & getDisplayHostname', () => {
       logo_url: null,
       short_description: 'AI code editor built for pair programming.',
       website_url: 'https://www.cursor.com',
+      github_url: null,
+      is_premium: false,
       created_at: '2026-01-01T00:00:00Z',
       updated_at: '2026-01-01T00:00:00Z',
     },
@@ -101,6 +133,8 @@ describe('filterTools & getDisplayHostname', () => {
       logo_url: 'https://example.com/mj.png',
       short_description: 'Text-to-image generation lab.',
       website_url: 'https://midjourney.com',
+      github_url: null,
+      is_premium: false,
       created_at: '2026-01-02T00:00:00Z',
       updated_at: '2026-01-02T00:00:00Z',
     },

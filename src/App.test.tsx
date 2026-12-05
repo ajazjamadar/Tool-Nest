@@ -39,6 +39,8 @@ const INITIAL_TOOLS: ToolEntry[] = [
     logo_url: null,
     short_description: 'Conversational AI search engine with real-time citations.',
     website_url: 'https://www.perplexity.ai',
+    github_url: null,
+    is_premium: false,
     created_at: '2026-02-01T10:00:00Z',
     updated_at: '2026-02-01T10:00:00Z',
   },
@@ -48,6 +50,8 @@ const INITIAL_TOOLS: ToolEntry[] = [
     logo_url: 'https://cursor.com/favicon.ico',
     short_description: 'AI-first code editor for faster software development.',
     website_url: 'https://cursor.com',
+    github_url: 'https://github.com/example/cursor',
+    is_premium: true,
     created_at: '2026-02-02T10:00:00Z',
     updated_at: '2026-02-02T10:00:00Z',
   },
@@ -61,7 +65,7 @@ function renderApp(initialEntries: string[] = ['/tools']) {
   );
 }
 
-describe('ToolNest Multi-Page App', () => {
+describe('ToolNest Curated Archive App', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -88,7 +92,7 @@ describe('ToolNest Multi-Page App', () => {
     expect(localStorage.getItem('toolnest-theme')).toBe('dark');
   });
 
-  it('renders separate Home, Tools, and About pages via navigation', async () => {
+  it('renders the Home hero without a tool library preview and navigates to Tools and About', async () => {
     const user = userEvent.setup();
     mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
 
@@ -96,9 +100,24 @@ describe('ToolNest Multi-Page App', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: /A calm, personal home for the AI tools you discover/i,
+        name: /Your AI tools, all in one place/i,
       }),
     ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('banner')).queryByRole('link', { name: /Add a tool/i }),
+    ).not.toBeInTheDocument();
+
+    expect(screen.queryByRole('heading', { name: /Tool library/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Search your tools/i)).not.toBeInTheDocument();
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('heading', { name: /About ToolNest/i })).toBeInTheDocument();
+    expect(within(footer).getByText(/A simple place to save, organize, and revisit/i)).toBeInTheDocument();
+    expect(within(footer).queryByText(/Personal AI Tools Library/i)).not.toBeInTheDocument();
+    expect(within(footer).getByRole('navigation', { name: /Footer explore links/i })).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { name: /About the developer/i })).toHaveAttribute(
+      'href',
+      '/about#about-developer-heading',
+    );
 
     const nav = screen.getByRole('navigation', { name: /Primary/i });
     const homeLink = within(nav).getByRole('link', { name: /^Home$/i });
@@ -109,22 +128,27 @@ describe('ToolNest Multi-Page App', () => {
 
     await user.click(toolsLink);
     expect(
-      await screen.findByRole('heading', { name: /A quiet index of useful AI tools/i }),
+      await screen.findByRole('heading', { name: /Your AI tools, all in one place/i }),
     ).toBeInTheDocument();
     expect(toolsLink).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
 
-    const filterGroup = screen.getByRole('group', { name: /Browse by category/i });
-    await user.click(within(filterGroup).getByRole('button', { name: /Coding \(1\)/i }));
+    const categorySelect = screen.getByLabelText(/Filter by category/i);
+    await user.selectOptions(categorySelect, 'coding');
     expect(screen.queryByText('Perplexity')).not.toBeInTheDocument();
     expect(screen.getByText('Cursor')).toBeInTheDocument();
 
-    await user.click(within(filterGroup).getByRole('button', { name: /All \(2\)/i }));
+    await user.selectOptions(categorySelect, 'all');
     expect(screen.getByText('Perplexity')).toBeInTheDocument();
 
     await user.click(aboutLink);
     expect(
-      await screen.findByRole('heading', { name: /Md Ejazuddin Jamadar/i }),
+      await screen.findByRole('heading', { name: /About ToolNest/i, level: 1 }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Md Ejazuddin Jamadar/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
     expect(aboutLink).toHaveAttribute('aria-current', 'page');
 
     const portrait = screen.getByRole('img', { name: /Md Ejazuddin Jamadar/i });
@@ -159,6 +183,14 @@ describe('ToolNest Multi-Page App', () => {
     expect(perplexityLink).toHaveAttribute('href', 'https://www.perplexity.ai');
     expect(perplexityLink).toHaveAttribute('target', '_blank');
     expect(perplexityLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    expect(screen.getByText('Pro')).toBeInTheDocument();
+    const githubLink = screen.getByRole('link', {
+      name: /Open Cursor GitHub repository in a new tab/i,
+    });
+    expect(githubLink).toHaveAttribute('href', 'https://github.com/example/cursor');
+    expect(githubLink).toHaveAttribute('target', '_blank');
+    expect(githubLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('shows error state when loading fails and allows retry', async () => {
@@ -189,7 +221,9 @@ describe('ToolNest Multi-Page App', () => {
 
     await user.click(screen.getByRole('button', { name: /Retry connection/i }));
     expect(await screen.findByText('Perplexity')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Add a tool/i })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: /Add a tool/i }),
+    ).toBeInTheDocument();
   });
 
   it('filters by name or description and shows empty state when no match exists', async () => {
@@ -199,7 +233,7 @@ describe('ToolNest Multi-Page App', () => {
     renderApp(['/tools']);
     await screen.findByText('Perplexity');
 
-    const searchInput = screen.getByPlaceholderText(/Search by name or description/i);
+    const searchInput = screen.getByPlaceholderText(/Search tools by name or description/i);
     await user.type(searchInput, 'code editor');
 
     expect(screen.queryByText('Perplexity')).not.toBeInTheDocument();
@@ -215,7 +249,7 @@ describe('ToolNest Multi-Page App', () => {
     expect(screen.getByText('Cursor')).toBeInTheDocument();
   });
 
-  it('navigates to /add, validates fields, and adds a new tool', async () => {
+  it('navigates to /add, validates fields, and adds a new tool with confirmation notice', async () => {
     const user = userEvent.setup();
     mockFetchTools.mockResolvedValue([]);
     mockCreateTool.mockResolvedValue({
@@ -224,6 +258,8 @@ describe('ToolNest Multi-Page App', () => {
       logo_url: null,
       short_description: 'Generative video creation suite.',
       website_url: 'https://runwayml.com',
+      github_url: 'https://github.com/runwayml/runway',
+      is_premium: true,
       created_at: '2026-02-03T10:00:00Z',
       updated_at: '2026-02-03T10:00:00Z',
     });
@@ -247,6 +283,9 @@ describe('ToolNest Multi-Page App', () => {
       'Generative video creation suite.',
     );
     await user.type(screen.getByLabelText(/Website link/i), 'https://runwayml.com');
+    await user.click(screen.getByRole('button', { name: /Add a repository/i }));
+    await user.type(screen.getByLabelText(/^Repository URL$/i), 'https://github.com/runwayml/runway');
+    await user.click(screen.getByLabelText(/Mark as Pro/i));
 
     await user.click(screen.getByRole('button', { name: /^Add tool$/i }));
 
@@ -257,12 +296,19 @@ describe('ToolNest Multi-Page App', () => {
           short_description: 'Generative video creation suite.',
           website_url: 'https://runwayml.com',
           logo_url: '',
+          github_url: 'https://github.com/runwayml/runway',
+          is_premium: true,
         },
         null,
       );
     });
 
     expect(await screen.findByText('Runway')).toBeInTheDocument();
+    expect(screen.getByText('Pro')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Open Runway GitHub repository in a new tab/i }),
+    ).toHaveAttribute('href', 'https://github.com/runwayml/runway');
+    expect(screen.getByRole('status')).toHaveTextContent('Added "Runway" to your library.');
   });
 
   it('navigates to /tools/:id/edit to update a tool and deletes via confirmation dialog', async () => {
@@ -286,6 +332,7 @@ describe('ToolNest Multi-Page App', () => {
     await user.click(screen.getByRole('button', { name: /Save changes/i }));
 
     expect(await screen.findByText('Perplexity Pro')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Updated "Perplexity Pro".');
 
     await user.click(screen.getByRole('button', { name: /Delete Perplexity Pro/i }));
     const deleteDialog = screen.getByRole('dialog');

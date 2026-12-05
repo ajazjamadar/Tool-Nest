@@ -1,138 +1,122 @@
-import { ArrowRight, BookOpen, Layers, Plus } from 'lucide-react';
+import { ArrowRight, BookmarkCheck, Search, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import type { ToolEntry } from '../types/tool';
+import { ArchiveCardsArtwork } from '../components/ArchiveMark';
 
 interface HomePageProps {
-  toolCount: number;
+  tools: ToolEntry[];
   isLoading: boolean;
   canBrowse: boolean;
 }
 
-export function HomePage({ toolCount, isLoading, canBrowse }: HomePageProps) {
+export function HomePage({ tools, isLoading, canBrowse }: HomePageProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-14 sm:space-y-20">
       <section
         aria-labelledby="home-heading"
-        className="editorial-container relative overflow-hidden rounded-2xl p-8 text-center sm:rounded-[28px] sm:p-14"
+        className="relative isolate grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl border border-divider bg-surface px-5 py-9 shadow-xl sm:px-8 sm:py-12 lg:grid-cols-2 lg:gap-8 lg:px-12 lg:py-14"
       >
         <div
           aria-hidden="true"
-          className="editorial-glow pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 -translate-y-1/3 rounded-full blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl"
         />
-
-        <div className="relative">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-tint px-3.5 py-1 text-[11px] font-medium uppercase tracking-widest text-accent tabular-nums">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            {!isLoading && canBrowse
-              ? `Curated AI Library · ${toolCount} ${toolCount === 1 ? 'tool' : 'tools'}`
-              : 'Curated AI Library'}
-          </p>
+        <div className="text-left">
+          <div className="archive-enter-1 inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-tint px-3 py-1.5">
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+            <p className="text-xs font-medium text-accent tabular-nums">
+              {!isLoading && canBrowse
+                ? `${tools.length} ${tools.length === 1 ? 'tool' : 'tools'} saved`
+                : 'Your personal AI toolkit'}
+            </p>
+          </div>
 
           <h1
             id="home-heading"
-            className="mx-auto mt-4 max-w-2xl font-serif text-3xl font-medium tracking-tight text-ink sm:text-5xl leading-[1.12]"
+            className="archive-enter-2 mt-6 max-w-xl font-sans text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[56px]"
           >
-            A calm, personal home for the AI tools you discover.
+            Your AI tools, all in one place.
           </h1>
 
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            ToolNest keeps your favorite AI products organized in one searchable directory—complete
-            with logos, concise descriptions, and direct links.
+          <p className="archive-enter-3 mt-5 max-w-lg text-base leading-7 text-ink-muted">
+            Save useful tools as you find them. Keep their websites and GitHub repositories close,
+            and build a collection that is easy to revisit.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="archive-enter-4 mt-8 flex flex-wrap items-center gap-3">
             <Link
               to="/tools"
-              className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-6 py-3 text-sm font-medium text-primary-ink transition-all hover:bg-primary-bg-hover"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent-fill px-5 py-3 text-sm font-semibold text-accent-ink shadow-sm transition-colors hover:bg-accent-fill-hover"
             >
               <span>Browse tools</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
 
-            {canBrowse && (
+            {canBrowse ? (
               <Link
                 to="/add"
-                className="editorial-chip inline-flex items-center gap-1.5 rounded-full px-6 py-3 text-sm font-medium text-ink transition-colors"
+                className="archive-chip inline-flex items-center justify-center rounded-lg px-5 py-3 text-sm font-semibold text-ink"
               >
-                <Plus className="h-4 w-4" />
-                <span>Add a tool</span>
+                Add a tool
               </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="archive-chip inline-flex items-center justify-center rounded-lg px-5 py-3 text-sm font-semibold text-ink opacity-45 cursor-not-allowed"
+              >
+                Add a tool
+              </button>
             )}
           </div>
         </div>
+
+        <div className="rounded-2xl border border-divider bg-surface-2/50 px-2 py-3 sm:px-4">
+          <ArchiveCardsArtwork toolCount={!isLoading && canBrowse ? tools.length : undefined} />
+        </div>
       </section>
 
-      <section aria-label="Sections" className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <Link
-          to="/tools"
-          className="editorial-card group flex flex-col justify-between rounded-2xl p-6 shadow-lg"
-        >
-          <div>
-            <div className="flex items-center justify-between">
-              <div className="editorial-logo flex h-10 w-10 items-center justify-center rounded-xl text-ink">
-                <Layers className="h-5 w-5" />
-              </div>
-              <span className="font-mono text-xs text-ink-subtle">01</span>
-            </div>
-            <h2 className="mt-5 font-editorial text-xl font-medium text-ink transition-colors group-hover:text-accent">
-              Tools Directory
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Search by name or description, filter by topic, and open saved AI tools in a new tab.
-            </p>
-          </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-accent">
-            Open directory
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </span>
-        </Link>
+      <section aria-labelledby="home-benefits-heading">
+        <div className="mb-6 max-w-xl">
+          <p className="text-sm font-semibold text-accent">Simple to use</p>
+          <h2
+            id="home-benefits-heading"
+            className="mt-2 font-sans text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+          >
+            Keep the tools you use close.
+          </h2>
+        </div>
 
-        <Link
-          to="/add"
-          className="editorial-card group flex flex-col justify-between rounded-2xl p-6 shadow-lg"
-        >
-          <div>
-            <div className="flex items-center justify-between">
-              <div className="editorial-logo flex h-10 w-10 items-center justify-center rounded-xl text-ink">
-                <Plus className="h-5 w-5" />
-              </div>
-              <span className="font-mono text-xs text-ink-subtle">02</span>
+        <div className="grid gap-4 md:grid-cols-3">
+          <article className="archive-card rounded-2xl p-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-tint text-accent">
+              <BookmarkCheck aria-hidden="true" className="h-5 w-5" />
             </div>
-            <h2 className="mt-5 font-editorial text-xl font-medium text-ink transition-colors group-hover:text-accent">
-              Add a Tool
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Catalog a new AI product with its name, logo URL or image upload, summary, and link.
+            <h3 className="mt-4 font-sans text-base font-semibold text-ink">Save what you find</h3>
+            <p className="mt-2 text-sm leading-6 text-ink-muted">
+              Add a tool with its website, a short description, and an optional repository link.
             </p>
-          </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-accent">
-            Add new entry
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </span>
-        </Link>
+          </article>
 
-        <Link
-          to="/about"
-          className="editorial-card group flex flex-col justify-between rounded-2xl p-6 shadow-lg"
-        >
-          <div>
-            <div className="flex items-center justify-between">
-              <div className="editorial-logo flex h-10 w-10 items-center justify-center rounded-xl text-ink">
-                <BookOpen className="h-5 w-5" />
-              </div>
-              <span className="font-mono text-xs text-ink-subtle">03</span>
+          <article className="archive-card rounded-2xl p-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-tint text-accent">
+              <Search aria-hidden="true" className="h-5 w-5" />
             </div>
-            <h2 className="mt-5 font-editorial text-xl font-medium text-ink transition-colors group-hover:text-accent">
-              About ToolNest
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Learn about the creator, engineering focus, and what ToolNest is built to organize.
+            <h3 className="mt-4 font-sans text-base font-semibold text-ink">Find it quickly</h3>
+            <p className="mt-2 text-sm leading-6 text-ink-muted">
+              Search your saved tools by name or description whenever you need them.
             </p>
-          </div>
-          <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-accent">
-            Read more
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </span>
-        </Link>
+          </article>
+
+          <article className="archive-card rounded-2xl p-5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-tint text-accent">
+              <Sparkles aria-hidden="true" className="h-5 w-5" />
+            </div>
+            <h3 className="mt-4 font-sans text-base font-semibold text-ink">Make it yours</h3>
+            <p className="mt-2 text-sm leading-6 text-ink-muted">
+              Keep your personal collection organized and mark Pro tools at a glance.
+            </p>
+          </article>
+        </div>
       </section>
     </div>
   );

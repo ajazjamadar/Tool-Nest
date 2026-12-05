@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { ToolEntry, ToolFormValues } from '../types/tool';
 import { ToolForm } from '../components/ToolForm';
@@ -10,7 +9,7 @@ interface EditToolPageProps {
   loadError: string | null;
   errorVariant: 'config' | 'schema' | 'network';
   onRetry: () => void;
-  onUpdate: (tool: ToolEntry, values: ToolFormValues, logoFile: File | null) => Promise<void>;
+  onUpdate: (tool: ToolEntry, values: ToolFormValues, logoFile: File | null) => Promise<ToolEntry>;
 }
 
 export function EditToolPage({
@@ -32,29 +31,31 @@ export function EditToolPage({
     navigate('/tools');
   };
 
-  return (
-    <section aria-labelledby="edit-tool-heading" className="mx-auto max-w-2xl">
-      <Link
-        to="/tools"
-        className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors hover:text-accent rounded-md"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to tools
-      </Link>
+  if (isLoading) {
+    return (
+      <section aria-labelledby="edit-tool-heading" className="mx-auto max-w-2xl">
+        <div className="archive-panel rounded-xl p-8 animate-pulse space-y-4">
+          <div className="h-7 w-48 rounded bg-surface-2" />
+          <div className="h-10 w-full rounded-md bg-surface-2" />
+          <div className="h-24 w-full rounded-md bg-surface-2" />
+        </div>
+      </section>
+    );
+  }
 
-      {isLoading ? (
-        <div className="editorial-container mt-5 rounded-2xl p-8 animate-pulse space-y-4">
-          <div className="h-6 w-48 rounded bg-divider" />
-          <div className="h-10 w-full rounded-xl bg-divider" />
-          <div className="h-24 w-full rounded-xl bg-divider" />
-        </div>
-      ) : loadError ? (
-        <div className="mt-6">
-          <ErrorState message={loadError} variant={errorVariant} onRetry={onRetry} />
-        </div>
-      ) : !editingTool ? (
-        <div className="editorial-container mt-5 rounded-2xl p-8 text-center">
-          <h1 id="edit-tool-heading" className="font-editorial text-xl font-medium text-ink">
+  if (loadError) {
+    return (
+      <section aria-labelledby="edit-tool-heading" className="mx-auto max-w-2xl">
+        <ErrorState message={loadError} variant={errorVariant} onRetry={onRetry} />
+      </section>
+    );
+  }
+
+  if (!editingTool) {
+    return (
+      <section aria-labelledby="edit-tool-heading" className="mx-auto max-w-2xl">
+        <div className="archive-panel rounded-xl p-8 text-center">
+          <h1 id="edit-tool-heading" className="font-sans text-2xl text-ink">
             Tool entry not found
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
@@ -62,35 +63,39 @@ export function EditToolPage({
           </p>
           <Link
             to="/tools"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary-bg px-6 py-2.5 text-sm font-medium text-primary-ink transition-colors hover:bg-primary-bg-hover"
+            className="mt-5 inline-flex items-center gap-2 rounded-md bg-accent-fill px-5 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-fill-hover"
           >
             Return to directory
           </Link>
         </div>
-      ) : (
-        <div className="editorial-container mt-5 rounded-2xl p-6 sm:rounded-[28px] sm:p-8">
-          <div className="border-b border-divider pb-4 mb-6">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-accent">
-              Edit Entry
-            </p>
-            <h1
-              id="edit-tool-heading"
-              className="mt-1.5 font-editorial text-2xl font-medium text-ink sm:text-3xl"
-            >
-              Edit {editingTool.name}
-            </h1>
-            <p className="mt-1.5 text-sm text-ink-muted">
-              Update the details stored for this catalog entry.
-            </p>
-          </div>
+      </section>
+    );
+  }
 
-          <ToolForm
-            editingTool={editingTool}
-            onCancel={() => navigate('/tools')}
-            onSubmit={handleSubmit}
-          />
+  return (
+    <section aria-labelledby="edit-tool-heading" className="mx-auto max-w-2xl">
+      <div className="archive-enter-1 archive-panel rounded-xl p-6 sm:p-8">
+        <div className="border-b border-divider pb-5 mb-6">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
+            Edit Entry
+          </p>
+          <h1
+            id="edit-tool-heading"
+            className="mt-1.5 font-sans text-3xl tracking-tight text-ink sm:text-4xl"
+          >
+            Edit {editingTool.name}
+          </h1>
+          <p className="mt-1.5 text-sm text-ink-muted">
+            Update the details stored for this catalog entry.
+          </p>
         </div>
-      )}
+
+        <ToolForm
+          editingTool={editingTool}
+          onCancel={() => navigate('/tools')}
+          onSubmit={handleSubmit}
+        />
+      </div>
     </section>
   );
 }

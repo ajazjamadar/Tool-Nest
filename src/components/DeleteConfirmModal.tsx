@@ -48,21 +48,21 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
       onClick={() => {
         if (!isDeleting) onCancel();
       }}
     >
       <div
-        className="editorial-container w-full max-w-md rounded-2xl p-6 shadow-2xl"
+        className="archive-panel w-full max-w-md rounded-xl p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-danger-rule bg-danger-tint text-danger">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-danger-rule bg-danger-tint text-danger">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="font-editorial text-lg font-medium text-ink">
+            <h2 id={titleId} className="font-sans text-xl text-ink">
               Delete &ldquo;{tool.name}&rdquo;?
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
@@ -74,7 +74,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-danger-rule bg-danger-tint px-3.5 py-2.5 text-sm text-danger"
+            className="mt-4 rounded-lg border border-danger-rule bg-danger-tint px-3.5 py-2.5 text-sm text-danger"
           >
             {error}
           </div>
@@ -85,7 +85,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="editorial-chip rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors disabled:opacity-50"
+            className="archive-chip rounded-md px-4 py-2 text-sm font-medium text-ink disabled:opacity-50"
           >
             Cancel
           </button>
@@ -93,7 +93,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             type="button"
             onClick={handleConfirm}
             disabled={isDeleting}
-            className="inline-flex items-center gap-2 rounded-full bg-danger px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-danger px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover disabled:opacity-60"
           >
             {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
             Delete tool

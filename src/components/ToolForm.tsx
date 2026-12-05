@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { ImagePlus, Link2, Loader2, Upload } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Link2, Loader2, Plus, Upload } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { ToolEntry, ToolFormErrors, ToolFormValues } from '../types/tool';
 import {
   MAX_DESCRIPTION_LENGTH,
@@ -11,6 +12,7 @@ import { ToolLogo } from './ToolLogo';
 
 interface ToolFormProps {
   editingTool?: ToolEntry | null;
+  backTo?: string;
   onCancel: () => void;
   onSubmit: (values: ToolFormValues, logoFile: File | null) => Promise<void>;
 }
@@ -20,12 +22,20 @@ const EMPTY_VALUES: ToolFormValues = {
   logo_url: '',
   short_description: '',
   website_url: '',
+  github_url: '',
+  is_premium: false,
 };
 
-export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormProps) {
+export function ToolForm({
+  editingTool = null,
+  backTo = '/tools',
+  onCancel,
+  onSubmit,
+}: ToolFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [values, setValues] = useState<ToolFormValues>(EMPTY_VALUES);
+  const [isGitHubFieldVisible, setIsGitHubFieldVisible] = useState(false);
   const [logoMode, setLogoMode] = useState<'url' | 'upload'>('url');
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [previewObjectUrl, setPreviewObjectUrl] = useState<string | null>(null);
@@ -40,11 +50,14 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
         logo_url: editingTool.logo_url ?? '',
         short_description: editingTool.short_description,
         website_url: editingTool.website_url,
+        github_url: editingTool.github_url ?? '',
+        is_premium: editingTool.is_premium,
       });
     } else {
       setValues(EMPTY_VALUES);
     }
 
+    setIsGitHubFieldVisible(Boolean(editingTool?.github_url));
     setLogoMode('url');
     setLogoFile(null);
     setErrors({});
@@ -76,6 +89,13 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+    if (submitError) {
+      setSubmitError(null);
+    }
+  };
+
+  const handlePremiumChange = (isPremium: boolean) => {
+    setValues((prev) => ({ ...prev, is_premium: isPremium }));
     if (submitError) {
       setSubmitError(null);
     }
@@ -147,7 +167,7 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
       {submitError && (
         <div
           role="alert"
-          className="rounded-xl border border-danger-rule bg-danger-tint px-4 py-3 text-sm text-danger"
+          className="rounded-lg border border-danger-rule bg-danger-tint px-4 py-3 text-sm text-danger"
         >
           {submitError}
         </div>
@@ -156,10 +176,10 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
       <div>
         <div className="flex items-center justify-between">
           <label htmlFor="tool-name" className="block text-sm font-medium text-ink">
-            Name <span className="text-danger">*</span>
+            Name <span className="text-accent">*</span>
           </label>
-          <span className="font-mono text-xs text-ink-subtle tabular-nums">
-            {values.name.length}/{MAX_NAME_LENGTH}
+          <span className="text-xs text-ink-subtle tabular-nums">
+            {values.name.length} / {MAX_NAME_LENGTH}
           </span>
         </div>
         <input
@@ -171,8 +191,8 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           aria-describedby={errors.name ? 'tool-name-error' : undefined}
           value={values.name}
           onChange={(event) => handleFieldChange('name', event.target.value)}
-          placeholder="e.g., Perplexity, Cursor, Midjourney"
-          className={`editorial-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+          placeholder="e.g., ChatGPT, Cursor, Perplexity"
+          className={`archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
             errors.name ? 'border-danger' : ''
           }`}
         />
@@ -186,10 +206,10 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
       <div>
         <div className="flex items-center justify-between">
           <label htmlFor="tool-description" className="block text-sm font-medium text-ink">
-            Short description <span className="text-danger">*</span>
+            Short description <span className="text-accent">*</span>
           </label>
-          <span className="font-mono text-xs text-ink-subtle tabular-nums">
-            {values.short_description.length}/{MAX_DESCRIPTION_LENGTH}
+          <span className="text-xs text-ink-subtle tabular-nums">
+            {values.short_description.length} / {MAX_DESCRIPTION_LENGTH}
           </span>
         </div>
         <textarea
@@ -201,8 +221,8 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
           aria-describedby={errors.short_description ? 'tool-description-error' : undefined}
           value={values.short_description}
           onChange={(event) => handleFieldChange('short_description', event.target.value)}
-          placeholder="What does this AI tool do and why is it worth keeping?"
-          className={`editorial-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none resize-none ${
+          placeholder="A brief summary of what the tool does and why it's useful..."
+          className={`archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none resize-none ${
             errors.short_description ? 'border-danger' : ''
           }`}
         />
@@ -215,21 +235,27 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
 
       <div>
         <label htmlFor="tool-website" className="block text-sm font-medium text-ink">
-          Website link <span className="text-danger">*</span>
+          Website link <span className="text-accent">*</span>
         </label>
-        <input
-          id="tool-website"
-          type="url"
-          required
-          aria-invalid={Boolean(errors.website_url)}
-          aria-describedby={errors.website_url ? 'tool-website-error' : undefined}
-          value={values.website_url}
-          onChange={(event) => handleFieldChange('website_url', event.target.value)}
-          placeholder="https://example.com"
-          className={`editorial-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
-            errors.website_url ? 'border-danger' : ''
-          }`}
-        />
+        <div className="relative mt-1.5">
+          <Link2
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+          />
+          <input
+            id="tool-website"
+            type="url"
+            required
+            aria-invalid={Boolean(errors.website_url)}
+            aria-describedby={errors.website_url ? 'tool-website-error' : undefined}
+            value={values.website_url}
+            onChange={(event) => handleFieldChange('website_url', event.target.value)}
+            placeholder="https://example.com"
+            className={`archive-input w-full rounded-md py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+              errors.website_url ? 'border-danger' : ''
+            }`}
+          />
+        </div>
         {errors.website_url && (
           <p id="tool-website-error" className="mt-1.5 text-xs text-danger">
             {errors.website_url}
@@ -237,20 +263,73 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
         )}
       </div>
 
-      <div className="editorial-card rounded-2xl p-4">
+      <div>
+        <button
+          type="button"
+          aria-expanded={isGitHubFieldVisible}
+          aria-controls="tool-github-field"
+          onClick={() => setIsGitHubFieldVisible((visible) => !visible)}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+        >
+          <Plus className="h-4 w-4" />
+          {isGitHubFieldVisible ? 'Hide repository' : 'Add a repository'}
+        </button>
+        {isGitHubFieldVisible && (
+          <div id="tool-github-field" className="mt-2">
+            <label htmlFor="tool-github" className="block text-sm font-medium text-ink">
+              Repository URL
+            </label>
+            <div className="relative mt-1.5">
+              <Link2
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+              />
+              <input
+                id="tool-github"
+                type="url"
+                aria-invalid={Boolean(errors.github_url)}
+                aria-describedby={errors.github_url ? 'tool-github-error' : undefined}
+                value={values.github_url}
+                onChange={(event) => handleFieldChange('github_url', event.target.value)}
+                placeholder="https://github.com/owner/repository"
+                className={`archive-input w-full rounded-md py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                  errors.github_url ? 'border-danger' : ''
+                }`}
+              />
+            </div>
+            {errors.github_url && (
+              <p id="tool-github-error" className="mt-1.5 text-xs text-danger">
+                {errors.github_url}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <label className="flex items-center gap-2.5 text-sm text-ink">
+        <input
+          type="checkbox"
+          checked={values.is_premium}
+          onChange={(event) => handlePremiumChange(event.target.checked)}
+          className="h-4 w-4 rounded border-divider accent-accent"
+        />
+        Mark as Pro
+      </label>
+
+      <div className="rounded-lg border border-divider bg-surface-2/45 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-medium text-ink">
             Logo <span className="text-xs font-normal text-ink-subtle">(optional)</span>
           </span>
 
-          <div className="editorial-chip inline-flex rounded-full p-0.5 text-xs font-medium">
+          <div className="inline-flex items-center gap-2 text-xs font-medium">
             <button
               type="button"
               onClick={() => handleModeSwitch('url')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 transition-colors ${
                 logoMode === 'url'
-                  ? 'bg-accent-solid text-accent-ink shadow-sm'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'border-accent-border bg-accent-tint text-accent'
+                  : 'border-divider bg-surface text-ink-muted hover:text-ink'
               }`}
             >
               <Link2 className="h-3.5 w-3.5" />
@@ -259,10 +338,10 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
             <button
               type="button"
               onClick={() => handleModeSwitch('upload')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 transition-colors ${
                 logoMode === 'upload'
-                  ? 'bg-accent-solid text-accent-ink shadow-sm'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'border-accent-border bg-accent-tint text-accent'
+                  : 'border-divider bg-surface text-ink-muted hover:text-ink'
               }`}
             >
               <Upload className="h-3.5 w-3.5" />
@@ -272,11 +351,15 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
         </div>
 
         <div className="mt-3 flex items-center gap-3.5">
-          <ToolLogo name={values.name || 'AI'} logoUrl={activePreviewUrl} size="lg" />
+          <ToolLogo name={values.name || 'AI'} logoUrl={activePreviewUrl} size="md" />
 
           <div className="min-w-0 flex-1">
             {logoMode === 'url' ? (
-              <div>
+              <div className="relative">
+                <Link2
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+                />
                 <input
                   id="tool-logo-url"
                   type="url"
@@ -286,7 +369,7 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
                   value={values.logo_url}
                   onChange={(event) => handleFieldChange('logo_url', event.target.value)}
                   placeholder="https://example.com/logo.png"
-                  className={`editorial-input w-full rounded-xl px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                  className={`archive-input w-full rounded-md py-2 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
                     errors.logo_url ? 'border-danger' : ''
                   }`}
                 />
@@ -309,7 +392,7 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
                 <div className="flex flex-wrap items-center gap-2">
                   <label
                     htmlFor="tool-logo-file"
-                    className="editorial-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-ink transition-colors"
+                    className="archive-chip inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium text-ink"
                   >
                     <ImagePlus className="h-3.5 w-3.5 text-ink-muted" />
                     {logoFile ? 'Change image' : 'Choose image'}
@@ -342,23 +425,37 @@ export function ToolForm({ editingTool = null, onCancel, onSubmit }: ToolFormPro
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2.5 border-t border-divider pt-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isSubmitting}
-          className="editorial-chip rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors disabled:opacity-50"
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-5">
+        <Link
+          to={backTo}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
         >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-6 py-2 text-sm font-medium text-primary-ink transition-colors hover:bg-primary-bg-hover disabled:opacity-60"
-        >
-          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          {editingTool ? 'Save changes' : 'Add tool'}
-        </button>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to tools</span>
+        </Link>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            className="archive-chip rounded-md px-4 py-2 text-sm font-medium text-ink disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex items-center gap-1.5 rounded-md bg-accent-fill px-5 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-fill-hover disabled:opacity-60"
+          >
+            {isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              !editingTool && <Plus className="h-4 w-4" />
+            )}
+            <span>{editingTool ? 'Save changes' : 'Add tool'}</span>
+          </button>
+        </div>
       </div>
     </form>
   );

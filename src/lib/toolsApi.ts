@@ -121,6 +121,8 @@ export async function createTool(
     logo_url: resolvedLogoUrl,
     short_description: values.short_description.trim(),
     website_url: values.website_url.trim(),
+    github_url: values.github_url.trim() || null,
+    is_premium: values.is_premium,
   };
 
   const { data, error } = await client
@@ -158,6 +160,8 @@ export async function updateTool(
     logo_url: resolvedLogoUrl,
     short_description: values.short_description.trim(),
     website_url: values.website_url.trim(),
+    github_url: values.github_url.trim() || null,
+    is_premium: values.is_premium,
   };
 
   const { data, error } = await client
