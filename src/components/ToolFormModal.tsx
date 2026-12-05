@@ -179,7 +179,7 @@ export function ToolFormModal({
       }}
     >
       <div
-        className="w-full max-w-lg rounded-md border border-rule-strong bg-card shadow-sm max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-lg border border-rule-strong bg-card shadow-md max-h-[90vh] overflow-y-auto"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-rule px-6 py-4">
@@ -416,14 +416,14 @@ export function ToolFormModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-sm border border-rule-strong bg-card px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone disabled:opacity-50"
+              className="rounded-full border border-rule-strong bg-card px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
             >
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {editingTool ? 'Save changes' : 'Add tool'}

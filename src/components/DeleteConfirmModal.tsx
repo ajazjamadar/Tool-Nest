@@ -54,7 +54,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
       }}
     >
       <div
-        className="w-full max-w-md rounded-md border border-rule-strong bg-card p-6 shadow-sm"
+        className="w-full max-w-md rounded-lg border border-rule-strong bg-card p-6 shadow-md"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">
@@ -85,7 +85,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="rounded-sm border border-rule-strong bg-card px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone disabled:opacity-50"
+            className="rounded-full border border-rule-strong bg-card px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone disabled:opacity-50"
           >
             Cancel
           </button>
@@ -93,7 +93,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             type="button"
             onClick={handleConfirm}
             disabled={isDeleting}
-            className="inline-flex items-center gap-2 rounded-sm bg-danger px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-danger px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:opacity-60"
           >
             {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
             Delete tool

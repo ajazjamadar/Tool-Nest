@@ -106,11 +106,45 @@ describe('ToolNest App', () => {
     render(<App />);
 
     expect(await screen.findByText('Initialize your Supabase database')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Add tool/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Add a tool/i })).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: /Retry connection/i }));
     expect(await screen.findByText('Perplexity')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Add tool/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Add a tool/i })).toBeEnabled();
+  });
+
+  it('renders accessible navigation and the Tools and About sections', async () => {
+    const user = userEvent.setup();
+    mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
+
+    render(<App />);
+    await screen.findByText('Perplexity');
+
+    const nav = screen.getByRole('navigation', { name: /Primary/i });
+    const toolsLink = within(nav).getByRole('link', { name: /^Tools$/i });
+    const aboutLink = within(nav).getByRole('link', { name: /^About$/i });
+
+    expect(toolsLink).toHaveAttribute('href', '#tools');
+    expect(toolsLink).toHaveAttribute('aria-current', 'location');
+    expect(aboutLink).toHaveAttribute('href', '#about');
+
+    expect(
+      screen.getByRole('heading', { name: /A quiet index of useful AI tools/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /About ToolNest/i })).toBeInTheDocument();
+
+    // Category filter pills inferred from loaded tools
+    const filterGroup = screen.getByRole('group', { name: /Browse by category/i });
+    const codingPill = within(filterGroup).getByRole('button', { name: /Coding \(1\)/i });
+    await user.click(codingPill);
+    expect(screen.queryByText('Perplexity')).not.toBeInTheDocument();
+    expect(screen.getByText('Cursor')).toBeInTheDocument();
+
+    await user.click(within(filterGroup).getByRole('button', { name: /All \(2\)/i }));
+    expect(screen.getByText('Perplexity')).toBeInTheDocument();
+
+    await user.click(aboutLink);
+    expect(aboutLink).toHaveAttribute('aria-current', 'location');
   });
 
   it('filters by name or description and shows empty state when no match exists', async () => {

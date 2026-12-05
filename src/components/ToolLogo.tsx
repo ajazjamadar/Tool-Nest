@@ -8,7 +8,7 @@ interface ToolLogoProps {
 
 const SIZE_CLASSES: Record<NonNullable<ToolLogoProps['size']>, string> = {
   sm: 'h-9 w-9 text-xs',
-  md: 'h-11 w-11 text-sm',
+  md: 'h-12 w-12 text-sm',
   lg: 'h-14 w-14 text-base',
 };
 
@@ -31,7 +31,7 @@ export function ToolLogo({ name, logoUrl, size = 'md' }: ToolLogoProps) {
   if (logoUrl && !hasImageError) {
     return (
       <div
-        className={`${sizeClass} shrink-0 overflow-hidden rounded-sm border border-rule bg-stone p-1.5 flex items-center justify-center`}
+        className={`${sizeClass} shrink-0 overflow-hidden rounded-md border border-rule bg-stone p-1.5 flex items-center justify-center`}
       >
         <img
           src={logoUrl}
@@ -47,7 +47,7 @@ export function ToolLogo({ name, logoUrl, size = 'md' }: ToolLogoProps) {
   return (
     <div
       aria-hidden="true"
-      className={`${sizeClass} shrink-0 rounded-sm border border-rule bg-stone flex items-center justify-center font-serif font-medium tracking-tight text-ink-muted select-none`}
+      className={`${sizeClass} shrink-0 rounded-md border border-rule bg-stone flex items-center justify-center font-serif font-medium tracking-tight text-ink-muted select-none`}
     >
       {getInitials(name)}
     </div>

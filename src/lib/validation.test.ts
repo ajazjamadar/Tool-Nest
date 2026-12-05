@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  browseTools,
   filterTools,
+  getAvailableTopics,
   getDisplayHostname,
+  getPrimaryTopicLabel,
   isValidHttpUrl,
   MAX_LOGO_FILE_BYTES,
   validateLogoFile,
@@ -112,5 +115,27 @@ describe('filterTools & getDisplayHostname', () => {
 
   it('strips www. from hostnames', () => {
     expect(getDisplayHostname('https://www.cursor.com/pricing')).toBe('cursor.com');
+  });
+
+  it('infers browsing topics and sorts tools alphabetically when requested', () => {
+    expect(getPrimaryTopicLabel(sampleTools[0])).toBe('Coding');
+    expect(getPrimaryTopicLabel(sampleTools[1])).toBe('Image & Video');
+
+    const topics = getAvailableTopics(sampleTools);
+    expect(topics).toEqual([
+      { id: 'coding', label: 'Coding', count: 1 },
+      { id: 'visual', label: 'Image & Video', count: 1 },
+    ]);
+
+    expect(browseTools(sampleTools, { query: '', topicId: 'coding', sort: 'newest' })).toEqual([
+      sampleTools[0],
+    ]);
+
+    const sortedAlpha = browseTools([...sampleTools].reverse(), {
+      query: '',
+      topicId: 'all',
+      sort: 'alphabetical',
+    });
+    expect(sortedAlpha.map((t) => t.name)).toEqual(['Cursor', 'Midjourney']);
   });
 });

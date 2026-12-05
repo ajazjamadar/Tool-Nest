@@ -11,6 +11,53 @@ export const ALLOWED_LOGO_MIME_TYPES = [
   'image/gif',
 ] as const;
 
+export type SortOption = 'newest' | 'alphabetical';
+
+export interface TopicDefinition {
+  id: string;
+  label: string;
+  pattern: RegExp;
+}
+
+export interface TopicCount {
+  id: string;
+  label: string;
+  count: number;
+}
+
+const TOPIC_DEFINITIONS: readonly TopicDefinition[] = [
+  {
+    id: 'coding',
+    label: 'Coding',
+    pattern: /\b(code|coding|developer|developers|ide|programming|software|terminal|sql|api|debug|editor)\b/i,
+  },
+  {
+    id: 'research',
+    label: 'Research',
+    pattern: /\b(search|research|citation|citations|answer|answers|knowledge|paper|papers|reading)\b/i,
+  },
+  {
+    id: 'writing',
+    label: 'Writing',
+    pattern: /\b(write|writing|copywriting|notes|document|documents|summarize|summary|grammar|blog|email)\b/i,
+  },
+  {
+    id: 'visual',
+    label: 'Image & Video',
+    pattern: /\b(image|images|video|videos|design|photo|photos|illustration|visual|3d|animation|generative)\b/i,
+  },
+  {
+    id: 'audio',
+    label: 'Audio & Voice',
+    pattern: /\b(audio|voice|speech|music|podcast|transcribe|transcription|sound)\b/i,
+  },
+  {
+    id: 'productivity',
+    label: 'Productivity',
+    pattern: /\b(workflow|workflows|agent|agents|automation|automate|assistant|meeting|calendar|task|productivity)\b/i,
+  },
+];
+
 /**
  * Checks whether a string is a valid http:// or https:// URL.
  */
@@ -101,6 +148,42 @@ export function getDisplayHostname(url: string): string {
 }
 
 /**
+ * Returns matching browsing topic IDs inferred from a tool's existing name and description.
+ */
+export function getToolTopicIds(tool: ToolEntry): string[] {
+  const haystack = `${tool.name} ${tool.short_description}`;
+  return TOPIC_DEFINITIONS.filter((topic) => topic.pattern.test(haystack)).map((t) => t.id);
+}
+
+/**
+ * Returns the primary inferred topic label for a tool, if any keyword matches.
+ */
+export function getPrimaryTopicLabel(tool: ToolEntry): string | null {
+  const haystack = `${tool.name} ${tool.short_description}`;
+  const match = TOPIC_DEFINITIONS.find((topic) => topic.pattern.test(haystack));
+  return match ? match.label : null;
+}
+
+/**
+ * Builds browsing category chips strictly from topics present in the loaded catalog.
+ */
+export function getAvailableTopics(tools: ToolEntry[]): TopicCount[] {
+  const counts = new Map<string, number>();
+
+  for (const tool of tools) {
+    for (const topicId of getToolTopicIds(tool)) {
+      counts.set(topicId, (counts.get(topicId) ?? 0) + 1);
+    }
+  }
+
+  return TOPIC_DEFINITIONS.filter((topic) => (counts.get(topic.id) ?? 0) > 0).map((topic) => ({
+    id: topic.id,
+    label: topic.label,
+    count: counts.get(topic.id) ?? 0,
+  }));
+}
+
+/**
  * Filters tools case-insensitively by name or short description.
  */
 export function filterTools(tools: ToolEntry[], query: string): ToolEntry[] {
@@ -114,4 +197,24 @@ export function filterTools(tools: ToolEntry[], query: string): ToolEntry[] {
       tool.name.toLowerCase().includes(normalizedQuery) ||
       tool.short_description.toLowerCase().includes(normalizedQuery),
   );
+}
+
+/**
+ * Filters and sorts tools by search query, active topic chip, and sort option.
+ */
+export function browseTools(
+  tools: ToolEntry[],
+  options: { query: string; topicId: string; sort: SortOption },
+): ToolEntry[] {
+  const searched = filterTools(tools, options.query);
+  const filtered =
+    options.topicId === 'all'
+      ? searched
+      : searched.filter((tool) => getToolTopicIds(tool).includes(options.topicId));
+
+  if (options.sort === 'alphabetical') {
+    return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  return filtered;
 }

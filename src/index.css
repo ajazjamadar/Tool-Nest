@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #faf8f3;
-  --color-card: #fffdf9;
-  --color-stone: #f2ede2;
-  --color-rule: #e3ddd0;
-  --color-rule-strong: #cfc6b4;
-  --color-ink: #1b1a17;
-  --color-ink-muted: #57534b;
-  --color-ink-subtle: #78736a;
-  --color-accent: #1f4e3d;
-  --color-accent-hover: #173b2e;
-  --color-accent-tint: #ebf2ee;
+  --color-paper: #f6f4ef;
+  --color-card: #ffffff;
+  --color-stone: #efece5;
+  --color-rule: #e4e0d6;
+  --color-rule-strong: #cfc9bc;
+  --color-ink: #151513;
+  --color-ink-muted: #54524c;
+  --color-ink-subtle: #76736b;
+  --color-accent: #164a3b;
+  --color-accent-hover: #10372b;
+  --color-accent-tint: #eaf2ef;
   --color-danger: #9f2b2b;
   --color-danger-hover: #832222;
   --color-danger-tint: #faf0f0;
@@ -26,11 +26,13 @@
     font-family: var(--font-sans);
     background-color: var(--color-paper);
     color: var(--color-ink);
+    scroll-behavior: smooth;
   }
 
   button:not(:disabled),
   a[href],
-  label[for] {
+  label[for],
+  select:not(:disabled) {
     cursor: pointer;
   }
 }
