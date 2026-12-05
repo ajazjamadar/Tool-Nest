@@ -7,12 +7,14 @@ create extension if not exists pgcrypto;
 -- 2. Create the tools table
 create table if not exists public.tools (
   id uuid primary key default gen_random_uuid(),
+  entry_type text not null default 'tool' check (entry_type in ('tool', 'mcp')),
   name text not null check (char_length(trim(name)) between 1 and 100),
   logo_url text check (logo_url is null or logo_url ~* '^https?://'),
   short_description text not null check (char_length(trim(short_description)) between 1 and 300),
-  website_url text not null check (website_url ~* '^https?://'),
+  website_url text check (website_url is null or website_url ~* '^https?://'),
   github_url text check (github_url is null or github_url ~* '^https?://'),
   category text,
+  available_in text[] not null default '{}',
   is_premium boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -22,16 +24,40 @@ alter table public.tools
   add column if not exists github_url text;
 
 alter table public.tools
+  add column if not exists entry_type text not null default 'tool';
+
+alter table public.tools
   add column if not exists category text;
 
 alter table public.tools
+  add column if not exists available_in text[] not null default '{}';
+
+alter table public.tools
   add column if not exists is_premium boolean not null default false;
+
+alter table public.tools
+  alter column website_url drop not null;
 
 alter table public.tools
   drop constraint if exists tools_github_url_check;
 alter table public.tools
   add constraint tools_github_url_check
   check (github_url is null or github_url ~* '^https?://');
+
+alter table public.tools
+  drop constraint if exists tools_entry_type_check;
+alter table public.tools
+  add constraint tools_entry_type_check
+  check (entry_type in ('tool', 'mcp'));
+
+alter table public.tools
+  drop constraint if exists tools_website_url_check;
+alter table public.tools
+  add constraint tools_website_url_check
+  check (
+    (entry_type = 'mcp' and website_url is null)
+    or (entry_type = 'tool' and website_url is not null and website_url ~* '^https?://')
+  );
 
 create index if not exists tools_created_at_idx
   on public.tools (created_at desc);

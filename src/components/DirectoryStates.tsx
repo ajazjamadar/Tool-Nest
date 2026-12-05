@@ -123,17 +123,21 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
 
 interface EmptyStateProps {
   searchQuery: string;
+  entryType?: 'tool' | 'mcp';
   hasActiveFilter?: boolean;
   onClearFilters: () => void;
 }
 
 export function EmptyState({
   searchQuery,
+  entryType = 'tool',
   hasActiveFilter = false,
   onClearFilters,
 }: EmptyStateProps) {
   const hasSearch = searchQuery.trim().length > 0;
   const isFiltered = hasSearch || hasActiveFilter;
+  const entryLabel = entryType === 'mcp' ? 'MCP' : 'tool';
+  const entryPlural = entryType === 'mcp' ? 'MCPs' : 'AI tools';
 
   return (
     <div className="archive-panel mx-auto max-w-md rounded-xl p-10 text-center">
@@ -141,14 +145,20 @@ export function EmptyState({
         {isFiltered ? <SearchX className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
       </div>
       <h2 className="mt-4 font-sans text-2xl text-ink">
-        {isFiltered ? 'No matching AI tools' : 'Your ToolNest catalog is empty'}
+        {isFiltered
+          ? `No matching ${entryPlural}`
+          : entryType === 'mcp'
+            ? 'Your ToolNest MCP list is empty'
+            : 'Your ToolNest catalog is empty'}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">
         {hasSearch
           ? `No entries matched "${searchQuery.trim()}". Try another search or clear the filters.`
           : hasActiveFilter
             ? 'No entries matched the selected category filter.'
-            : 'Add your first AI tool to keep its details and links handy.'}
+            : entryType === 'mcp'
+              ? 'Add your first MCP server with a short description and supported apps.'
+              : 'Add your first AI tool to keep its details and links handy.'}
       </p>
 
       <div className="mt-6">
@@ -166,7 +176,7 @@ export function EmptyState({
             className="inline-flex items-center gap-2 rounded-md bg-accent-fill px-5 py-2.5 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-fill-hover"
           >
             <Plus className="h-4 w-4" />
-            Add your first tool
+            Add your first {entryLabel}
           </Link>
         )}
       </div>

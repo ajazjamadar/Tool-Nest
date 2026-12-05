@@ -44,12 +44,14 @@ describe('isValidGitHubRepositoryUrl', () => {
 describe('validateToolForm', () => {
   it('requires name, short_description, and valid website_url', () => {
     const errors = validateToolForm({
+      entry_type: 'tool',
       name: '   ',
       short_description: '',
       website_url: 'not-a-url',
       logo_url: '',
       github_url: '',
       category: '',
+      available_in: '',
       is_premium: false,
     });
 
@@ -62,12 +64,14 @@ describe('validateToolForm', () => {
   it('validates optional logo_url when provided in url mode', () => {
     const errors = validateToolForm(
       {
+        entry_type: 'tool',
         name: 'Perplexity',
         short_description: 'AI-powered answer engine.',
         website_url: 'https://www.perplexity.ai',
         logo_url: 'invalid-logo-url',
         github_url: '',
         category: 'Research',
+        available_in: '',
         is_premium: false,
       },
       { logoMode: 'url' },
@@ -78,12 +82,14 @@ describe('validateToolForm', () => {
 
   it('passes when required fields are valid and logo is omitted', () => {
     const errors = validateToolForm({
+      entry_type: 'tool',
       name: 'Perplexity',
       short_description: 'AI-powered answer engine with citations.',
       website_url: 'https://www.perplexity.ai',
       logo_url: '',
       github_url: '',
       category: 'Research',
+      available_in: '',
       is_premium: false,
     });
 
@@ -92,16 +98,34 @@ describe('validateToolForm', () => {
 
   it('validates an optional GitHub repository URL', () => {
     const errors = validateToolForm({
+      entry_type: 'tool',
       name: 'Tool',
       short_description: 'An AI tool.',
       website_url: 'https://example.com',
       logo_url: '',
       github_url: 'https://github.com/owner',
       category: 'Coding',
+      available_in: '',
       is_premium: false,
     });
 
     expect(errors.github_url).toBeDefined();
+  });
+
+  it('does not require website or category for MCP entries', () => {
+    const errors = validateToolForm({
+      entry_type: 'mcp',
+      name: 'Filesystem MCP',
+      short_description: 'Read and write local files.',
+      website_url: '',
+      logo_url: '',
+      github_url: '',
+      category: '',
+      available_in: 'Claude, ChatGPT',
+      is_premium: false,
+    });
+
+    expect(errors).toEqual({});
   });
 });
 

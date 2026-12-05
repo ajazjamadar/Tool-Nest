@@ -254,12 +254,14 @@ describe('ToolNest Curated Archive App', () => {
     mockFetchTools.mockResolvedValue([]);
     mockCreateTool.mockResolvedValue({
       id: 'tool-3',
+      entry_type: 'tool',
       name: 'Runway',
       logo_url: null,
       short_description: 'Generative video creation suite.',
       website_url: 'https://runwayml.com',
       github_url: 'https://github.com/runwayml/runway',
       category: 'Video Generation',
+      available_in: [],
       is_premium: true,
       created_at: '2026-02-03T10:00:00Z',
       updated_at: '2026-02-03T10:00:00Z',
@@ -270,11 +272,11 @@ describe('ToolNest Curated Archive App', () => {
 
     await user.click(screen.getByRole('link', { name: /Add your first tool/i }));
     expect(
-      await screen.findByRole('heading', { name: /Add a new AI tool/i }),
+      await screen.findByRole('heading', { name: /Add an AI tool or MCP/i }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^Add tool$/i }));
-    expect(screen.getByText('Tool name is required.')).toBeInTheDocument();
+    expect(screen.getByText('Name is required.')).toBeInTheDocument();
     expect(screen.getByText('Short description is required.')).toBeInTheDocument();
     expect(screen.getByText('Website link is required.')).toBeInTheDocument();
     expect(screen.getByText('Choose or add a category.')).toBeInTheDocument();
@@ -299,12 +301,14 @@ describe('ToolNest Curated Archive App', () => {
     await waitFor(() => {
       expect(mockCreateTool).toHaveBeenCalledWith(
         {
+          entry_type: 'tool',
           name: 'Runway',
           short_description: 'Generative video creation suite.',
           website_url: 'https://runwayml.com',
           logo_url: '',
           github_url: 'https://github.com/runwayml/runway',
           category: 'Video Generation',
+          available_in: '',
           is_premium: true,
         },
         null,
@@ -318,6 +322,74 @@ describe('ToolNest Curated Archive App', () => {
       screen.getByRole('link', { name: /Open Runway GitHub repository in a new tab/i }),
     ).toHaveAttribute('href', 'https://github.com/runwayml/runway');
     expect(screen.getByRole('status')).toHaveTextContent('Added "Runway" to your library.');
+  });
+
+  it('adds MCPs without links and shows them only in the MCP directory', async () => {
+    const user = userEvent.setup();
+    const filesystemMcp: ToolEntry = {
+      id: 'mcp-1',
+      entry_type: 'mcp',
+      name: 'Filesystem MCP',
+      logo_url: null,
+      short_description: 'Read and write files in approved directories.',
+      website_url: null,
+      github_url: null,
+      category: null,
+      available_in: ['Claude', 'ChatGPT'],
+      is_premium: false,
+      created_at: '2026-02-04T10:00:00Z',
+      updated_at: '2026-02-04T10:00:00Z',
+    };
+
+    mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
+    mockCreateTool.mockResolvedValue(filesystemMcp);
+    renderApp(['/add']);
+
+    await screen.findByRole('heading', { name: /Add an AI tool or MCP/i });
+    await user.click(screen.getByRole('button', { name: 'MCP' }));
+
+    expect(screen.queryByLabelText(/Website link/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Category/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Repository URL$/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Mark as Pro/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Logo image URL/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Available in/i)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Name/i), 'Filesystem MCP');
+    await user.type(
+      screen.getByLabelText(/Short description/i),
+      'Read and write files in approved directories.',
+    );
+    await user.type(screen.getByLabelText(/Available in/i), 'Claude, ChatGPT');
+    await user.click(screen.getByRole('button', { name: 'Add MCP' }));
+
+    await waitFor(() => {
+      expect(mockCreateTool).toHaveBeenCalledWith(
+        {
+          entry_type: 'mcp',
+          name: 'Filesystem MCP',
+          logo_url: '',
+          short_description: 'Read and write files in approved directories.',
+          website_url: '',
+          github_url: '',
+          category: '',
+          available_in: 'Claude, ChatGPT',
+          is_premium: false,
+        },
+        null,
+      );
+    });
+
+    await screen.findByText('Perplexity');
+    await user.click(screen.getByRole('button', { name: /MCPs \(1\)/i }));
+    expect(screen.getByText('Filesystem MCP')).toBeInTheDocument();
+    expect(screen.queryByText('Perplexity')).not.toBeInTheDocument();
+    expect(screen.getByText('Claude')).toBeInTheDocument();
+    expect(screen.getByText('ChatGPT')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Added MCP "Filesystem MCP" to your library.');
+    expect(
+      screen.queryByRole('link', { name: /Open Filesystem MCP website/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('navigates to /tools/:id/edit to update a tool and deletes via confirmation dialog', async () => {

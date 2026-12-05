@@ -31,6 +31,8 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
 
   if (!tool) return null;
 
+  const entryLabel = tool.entry_type === 'mcp' ? 'MCP' : 'tool';
+
   const handleConfirm = async () => {
     setIsDeleting(true);
     setError(null);
@@ -38,7 +40,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
       await onConfirm(tool);
       onCancel();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete tool.');
+      setError(err instanceof Error ? err.message : `Failed to delete ${entryLabel}.`);
       setIsDeleting(false);
     }
   };
@@ -96,7 +98,7 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
             className="inline-flex items-center gap-2 rounded-md bg-danger px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-hover disabled:opacity-60"
           >
             {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
-            Delete tool
+            Delete {entryLabel}
           </button>
         </div>
       </div>

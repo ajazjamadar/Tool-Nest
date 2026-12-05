@@ -106,9 +106,10 @@ export function validateToolForm(
   const trimmedGitHubUrl = values.github_url.trim();
   const trimmedLogoUrl = values.logo_url.trim();
   const trimmedCategory = values.category.trim();
+  const isMcp = values.entry_type === 'mcp';
 
   if (!trimmedName) {
-    errors.name = 'Tool name is required.';
+    errors.name = 'Name is required.';
   } else if (trimmedName.length > MAX_NAME_LENGTH) {
     errors.name = `Tool name must be ${MAX_NAME_LENGTH} characters or fewer.`;
   }
@@ -119,31 +120,33 @@ export function validateToolForm(
     errors.short_description = `Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`;
   }
 
-  if (!trimmedCategory) {
-    errors.category = 'Choose or add a category.';
-  } else if (trimmedCategory.length > MAX_CATEGORY_LENGTH) {
-    errors.category = `Category must be ${MAX_CATEGORY_LENGTH} characters or fewer.`;
-  }
-
-  if (!trimmedWebsite) {
-    errors.website_url = 'Website link is required.';
-  } else if (!isValidHttpUrl(trimmedWebsite)) {
-    errors.website_url = 'Enter a valid URL starting with http:// or https://.';
-  }
-
-  if (trimmedGitHubUrl && !isValidGitHubRepositoryUrl(trimmedGitHubUrl)) {
-    errors.github_url = 'Enter a valid GitHub repository URL, such as https://github.com/owner/repo.';
-  }
-
-  if (options?.logoMode === 'upload') {
-    if (options.logoFile) {
-      const fileError = validateLogoFile(options.logoFile);
-      if (fileError) {
-        errors.logo_file = fileError;
-      }
+  if (!isMcp) {
+    if (!trimmedCategory) {
+      errors.category = 'Choose or add a category.';
+    } else if (trimmedCategory.length > MAX_CATEGORY_LENGTH) {
+      errors.category = `Category must be ${MAX_CATEGORY_LENGTH} characters or fewer.`;
     }
-  } else if (trimmedLogoUrl && !isValidHttpUrl(trimmedLogoUrl)) {
-    errors.logo_url = 'Enter a valid image URL starting with http:// or https://.';
+
+    if (!trimmedWebsite) {
+      errors.website_url = 'Website link is required.';
+    } else if (!isValidHttpUrl(trimmedWebsite)) {
+      errors.website_url = 'Enter a valid URL starting with http:// or https://.';
+    }
+
+    if (trimmedGitHubUrl && !isValidGitHubRepositoryUrl(trimmedGitHubUrl)) {
+      errors.github_url = 'Enter a valid GitHub repository URL, such as https://github.com/owner/repo.';
+    }
+
+    if (options?.logoMode === 'upload') {
+      if (options.logoFile) {
+        const fileError = validateLogoFile(options.logoFile);
+        if (fileError) {
+          errors.logo_file = fileError;
+        }
+      }
+    } else if (trimmedLogoUrl && !isValidHttpUrl(trimmedLogoUrl)) {
+      errors.logo_url = 'Enter a valid image URL starting with http:// or https://.';
+    }
   }
 
   return errors;
@@ -177,6 +180,10 @@ export function getDisplayHostname(url: string): string {
  * Returns the selected category ID, or inferred topic IDs for legacy entries.
  */
 export function getToolTopicIds(tool: ToolEntry): string[] {
+  if (tool.entry_type === 'mcp') {
+    return [];
+  }
+
   if (tool.category?.trim()) {
     return [getTopicIdForLabel(tool.category)];
   }
@@ -197,6 +204,10 @@ function getTopicIdForLabel(label: string): string {
  * Returns a tool's selected category, or its primary inferred topic for legacy entries.
  */
 export function getPrimaryTopicLabel(tool: ToolEntry): string | null {
+  if (tool.entry_type === 'mcp') {
+    return null;
+  }
+
   if (tool.category?.trim()) {
     return tool.category.trim();
   }

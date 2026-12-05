@@ -8,6 +8,7 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 - **Safe External Links**: Clicking a tool card opens its website in a new tab with `rel="noopener noreferrer"`.
 - **GitHub Repository & Pro Status**: Add an optional GitHub repository URL on demand and mark paid tools with a Pro badge.
 - **Categories**: Assign each tool to an existing category or create a new category while adding or editing a tool.
+- **MCP Directory**: Add MCP servers with a name, description, and supported apps, then browse them separately from AI tools.
 - **Add, Edit & Delete**: Modal form for adding/editing tools with inline validation (`http://` / `https://` URL checks and required-field validation) plus delete confirmation.
 - **Logo URL or File Upload**: Paste an image URL or upload an image (PNG, JPG, WebP, GIF, SVG up to 2 MB) to Supabase Storage.
 - **Instant Search**: Filter tools by name or short description.
@@ -28,11 +29,11 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 2. Open **SQL Editor** in your Supabase project, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql), and run it.
 
 This script creates:
-- `public.tools` table (`id`, `name`, `logo_url`, `short_description`, `website_url`, `github_url`, `category`, `is_premium`, `created_at`, `updated_at`) with length/URL check constraints and an `updated_at` trigger. The website is required; the GitHub repository URL and category are optional at the database level.
+- `public.tools` table (`id`, `entry_type`, `name`, `logo_url`, `short_description`, `website_url`, `github_url`, `category`, `available_in`, `is_premium`, `created_at`, `updated_at`) with length/URL check constraints and an `updated_at` trigger. AI tools require a website; MCP entries do not.
 - Row Level Security (RLS) policies allowing read, insert, update, and delete access for a personal/single-workspace catalog. *(If you later add user accounts, update these policies to require `authenticated` users.)*
 - A public `tool-logos` Storage bucket (2 MB limit, image MIME types only) and storage access policies for uploaded logos.
 
-For an existing database, rerun [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It adds any missing GitHub repository, Premium status, and category columns without changing existing tool entries, then refreshes the API schema cache.
+For an existing database, rerun [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It adds missing GitHub, Premium, category, MCP type, and supported-app fields without changing existing tool entries, then refreshes the API schema cache.
 
 ---
 

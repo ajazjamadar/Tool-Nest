@@ -32,11 +32,21 @@ export function ToolsPage({
   onRetry,
   onRequestDelete,
 }: ToolsPageProps) {
+  const [activeView, setActiveView] = useState<'tools' | 'mcps'>('tools');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTopicId, setActiveTopicId] = useState<string>('all');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
 
-  const availableTopics = useMemo(() => getAvailableTopics(tools), [tools]);
+  const toolEntries = useMemo(
+    () => tools.filter((tool) => tool.entry_type !== 'mcp'),
+    [tools],
+  );
+  const mcpEntries = useMemo(
+    () => tools.filter((tool) => tool.entry_type === 'mcp'),
+    [tools],
+  );
+  const directoryEntries = activeView === 'mcps' ? mcpEntries : toolEntries;
+  const availableTopics = useMemo(() => getAvailableTopics(toolEntries), [toolEntries]);
 
   useEffect(() => {
     if (
@@ -49,12 +59,12 @@ export function ToolsPage({
 
   const visibleTools = useMemo(
     () =>
-      browseTools(tools, {
+      browseTools(directoryEntries, {
         query: searchQuery,
         topicId: activeTopicId,
         sort: sortBy,
       }),
-    [tools, searchQuery, activeTopicId, sortBy],
+    [directoryEntries, searchQuery, activeTopicId, sortBy],
   );
 
   const handleClearFilters = () => {
@@ -66,16 +76,20 @@ export function ToolsPage({
     <section aria-labelledby="tools-heading" className="space-y-7">
       <div className="archive-enter-1 border-b border-divider pb-6">
         <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
-          Tools Directory
+          {activeView === 'mcps' ? 'MCP Directory' : 'Tools Directory'}
         </p>
         <h1
           id="tools-heading"
           className="mt-2 font-sans text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl"
         >
-          Your AI tools, all in one place.
+          {activeView === 'mcps'
+            ? 'MCP servers, all in one place.'
+            : 'Your AI tools, all in one place.'}
         </h1>
         <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
-          Search your collection by name or description, filter by topic, and open saved links.
+          {activeView === 'mcps'
+            ? 'Browse MCP servers and see which apps they work with.'
+            : 'Search your collection by name or description, filter by topic, and open saved links.'}
         </p>
       </div>
 
@@ -100,6 +114,39 @@ export function ToolsPage({
       )}
 
       <div className="archive-enter-2 space-y-4">
+        <div className="inline-flex rounded-md border border-divider p-1" role="group" aria-label="Directory type">
+          <button
+            type="button"
+            aria-pressed={activeView === 'tools'}
+            onClick={() => {
+              setActiveView('tools');
+              setActiveTopicId('all');
+            }}
+            className={`rounded px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              activeView === 'tools'
+                ? 'bg-accent-tint text-accent'
+                : 'text-ink-muted hover:text-ink'
+            }`}
+          >
+            AI Tools ({toolEntries.length})
+          </button>
+          <button
+            type="button"
+            aria-pressed={activeView === 'mcps'}
+            onClick={() => {
+              setActiveView('mcps');
+              setActiveTopicId('all');
+            }}
+            className={`rounded px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              activeView === 'mcps'
+                ? 'bg-accent-tint text-accent'
+                : 'text-ink-muted hover:text-ink'
+            }`}
+          >
+            MCPs ({mcpEntries.length})
+          </button>
+        </div>
+
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-xl">
             <Search
@@ -108,10 +155,10 @@ export function ToolsPage({
             />
             <input
               type="search"
-              aria-label="Search tools by name or description"
+              aria-label={`Search ${activeView === 'mcps' ? 'MCPs' : 'tools'} by name or description`}
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search tools by name or description"
+              placeholder={`Search ${activeView === 'mcps' ? 'MCPs' : 'tools'} by name or description`}
               disabled={!canBrowse}
               className="archive-input w-full rounded-md py-2.5 pl-10 pr-10 text-sm text-ink placeholder:text-ink-subtle focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed"
             />
@@ -139,24 +186,26 @@ export function ToolsPage({
               <option value="alphabetical">A &ndash; Z</option>
             </select>
 
-            <select
-              aria-label="Filter by category"
-              value={activeTopicId}
-              disabled={!canBrowse || tools.length === 0}
-              onChange={(event) => setActiveTopicId(event.target.value)}
-              className="archive-chip rounded-md px-3.5 py-2 text-xs font-medium text-ink focus:outline-none disabled:opacity-50"
-            >
-              <option value="all">All ({tools.length})</option>
-              {availableTopics.map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  {topic.label} ({topic.count})
-                </option>
-              ))}
-            </select>
+            {activeView === 'tools' && (
+              <select
+                aria-label="Filter by category"
+                value={activeTopicId}
+                disabled={!canBrowse || toolEntries.length === 0}
+                onChange={(event) => setActiveTopicId(event.target.value)}
+                className="archive-chip rounded-md px-3.5 py-2 text-xs font-medium text-ink focus:outline-none disabled:opacity-50"
+              >
+                <option value="all">All ({toolEntries.length})</option>
+                {availableTopics.map((topic) => (
+                  <option key={topic.id} value={topic.id}>
+                    {topic.label} ({topic.count})
+                  </option>
+                ))}
+              </select>
+            )}
 
             {!isLoading && !loadError && (
               <p className="pl-1 text-xs text-ink-subtle tabular-nums">
-                Showing {visibleTools.length} of {tools.length}
+                Showing {visibleTools.length} of {directoryEntries.length}
               </p>
             )}
           </div>
@@ -171,6 +220,7 @@ export function ToolsPage({
         ) : visibleTools.length === 0 ? (
           <EmptyState
             searchQuery={searchQuery}
+            entryType={activeView === 'mcps' ? 'mcp' : 'tool'}
             hasActiveFilter={activeTopicId !== 'all'}
             onClearFilters={handleClearFilters}
           />

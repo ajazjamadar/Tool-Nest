@@ -36,7 +36,7 @@ function formatSupabaseError(action: string, error: { code?: string; message: st
   }
   if (isMissingColumnError(error)) {
     return new Error(
-      `${action}: The Supabase tools table is missing a required column. Run supabase/migrations/004_add_category_and_legacy_columns.sql in your Supabase SQL Editor, then reload the app. If you already ran it, verify the app is connected to that Supabase project and allow the schema cache to refresh.`,
+      `${action}: The Supabase tools table is missing a required column. Run supabase/schema.sql in your Supabase SQL Editor, then reload the app. If you already ran it, verify the app is connected to that Supabase project and allow the schema cache to refresh.`,
     );
   }
   return new Error(`${action}: ${error.message}`);
@@ -122,19 +122,24 @@ export async function createTool(
 ): Promise<ToolEntry> {
   const client = requireClient();
 
-  let resolvedLogoUrl: string | null = values.logo_url.trim() || null;
-  if (logoFile) {
+  const isMcp = values.entry_type === 'mcp';
+  let resolvedLogoUrl: string | null = isMcp ? null : values.logo_url.trim() || null;
+  if (!isMcp && logoFile) {
     resolvedLogoUrl = await uploadLogoFile(logoFile);
   }
 
   const payload = {
+    entry_type: values.entry_type,
     name: values.name.trim(),
     logo_url: resolvedLogoUrl,
     short_description: values.short_description.trim(),
-    website_url: values.website_url.trim(),
-    github_url: values.github_url.trim() || null,
-    category: values.category.trim(),
-    is_premium: values.is_premium,
+    website_url: isMcp ? null : values.website_url.trim(),
+    github_url: isMcp ? null : values.github_url.trim() || null,
+    category: isMcp ? null : values.category.trim(),
+    available_in: isMcp
+      ? [...new Set(values.available_in.split(',').map((app) => app.trim()).filter(Boolean))]
+      : [],
+    is_premium: isMcp ? false : values.is_premium,
   };
 
   const { data, error } = await client
@@ -147,7 +152,7 @@ export async function createTool(
     if (logoFile) {
       await removeStorageObjectBestEffort(resolvedLogoUrl);
     }
-    throw formatSupabaseError('Failed to add tool', error);
+    throw formatSupabaseError(isMcp ? 'Failed to add MCP' : 'Failed to add tool', error);
   }
 
   return data as ToolEntry;
@@ -159,22 +164,27 @@ export async function updateTool(
   options?: { logoFile?: File | null; previousLogoUrl?: string | null },
 ): Promise<ToolEntry> {
   const client = requireClient();
+  const isMcp = values.entry_type === 'mcp';
   const logoFile = options?.logoFile ?? null;
   const previousLogoUrl = options?.previousLogoUrl ?? null;
 
-  let resolvedLogoUrl: string | null = values.logo_url.trim() || null;
-  if (logoFile) {
+  let resolvedLogoUrl: string | null = isMcp ? null : values.logo_url.trim() || null;
+  if (!isMcp && logoFile) {
     resolvedLogoUrl = await uploadLogoFile(logoFile);
   }
 
   const payload = {
+    entry_type: values.entry_type,
     name: values.name.trim(),
     logo_url: resolvedLogoUrl,
     short_description: values.short_description.trim(),
-    website_url: values.website_url.trim(),
-    github_url: values.github_url.trim() || null,
-    category: values.category.trim(),
-    is_premium: values.is_premium,
+    website_url: isMcp ? null : values.website_url.trim(),
+    github_url: isMcp ? null : values.github_url.trim() || null,
+    category: isMcp ? null : values.category.trim(),
+    available_in: isMcp
+      ? [...new Set(values.available_in.split(',').map((app) => app.trim()).filter(Boolean))]
+      : [],
+    is_premium: isMcp ? false : values.is_premium,
   };
 
   const { data, error } = await client
@@ -188,7 +198,7 @@ export async function updateTool(
     if (logoFile) {
       await removeStorageObjectBestEffort(resolvedLogoUrl);
     }
-    throw formatSupabaseError('Failed to update tool', error);
+    throw formatSupabaseError(isMcp ? 'Failed to update MCP' : 'Failed to update tool', error);
   }
 
   if (previousLogoUrl && previousLogoUrl !== resolvedLogoUrl) {
@@ -203,7 +213,10 @@ export async function deleteTool(tool: ToolEntry): Promise<void> {
   const { error } = await client.from(TOOLS_TABLE).delete().eq('id', tool.id);
 
   if (error) {
-    throw formatSupabaseError('Failed to delete tool', error);
+    throw formatSupabaseError(
+      tool.entry_type === 'mcp' ? 'Failed to delete MCP' : 'Failed to delete tool',
+      error,
+    );
   }
 
   await removeStorageObjectBestEffort(tool.logo_url);

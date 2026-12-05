@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ArrowLeft, ImagePlus, Link2, Loader2, Plus, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { ToolEntry, ToolFormErrors, ToolFormValues } from '../types/tool';
+import type { EntryType, ToolEntry, ToolFormErrors, ToolFormValues } from '../types/tool';
 import {
   MAX_CATEGORY_LENGTH,
   MAX_DESCRIPTION_LENGTH,
@@ -21,8 +21,10 @@ interface ToolFormProps {
 }
 
 const EMPTY_VALUES: ToolFormValues = {
+  entry_type: 'tool',
   name: '',
   category: '',
+  available_in: '',
   logo_url: '',
   short_description: '',
   website_url: '',
@@ -52,12 +54,14 @@ export function ToolForm({
   useEffect(() => {
     if (editingTool) {
       setValues({
+        entry_type: editingTool.entry_type ?? 'tool',
         name: editingTool.name,
         category: editingTool.category?.trim() || getPrimaryTopicLabel(editingTool) || '',
         logo_url: editingTool.logo_url ?? '',
         short_description: editingTool.short_description,
-        website_url: editingTool.website_url,
+        website_url: editingTool.website_url ?? '',
         github_url: editingTool.github_url ?? '',
+        available_in: editingTool.available_in?.join(', ') ?? '',
         is_premium: editingTool.is_premium,
       });
     } else {
@@ -91,6 +95,7 @@ export function ToolForm({
     logoMode === 'upload'
       ? previewObjectUrl || values.logo_url.trim() || null
       : values.logo_url.trim() || null;
+  const isMcp = values.entry_type === 'mcp';
 
   const handleFieldChange = (field: keyof ToolFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -107,6 +112,31 @@ export function ToolForm({
     if (submitError) {
       setSubmitError(null);
     }
+  };
+
+  const handleEntryTypeChange = (entryType: EntryType) => {
+    setValues((prev) => ({
+      ...prev,
+      entry_type: entryType,
+      ...(entryType === 'mcp'
+        ? {
+            category: '',
+            logo_url: '',
+            website_url: '',
+            github_url: '',
+            is_premium: false,
+          }
+        : {}),
+    }));
+    setIsAddingCategory(false);
+    setIsGitHubFieldVisible(false);
+    setLogoMode('url');
+    setLogoFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    setErrors({});
+    setSubmitError(null);
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -182,6 +212,27 @@ export function ToolForm({
       )}
 
       <div>
+        <p className="mb-1.5 text-sm font-medium text-ink">Entry type</p>
+        <div className="inline-flex rounded-md border border-divider p-1" role="group" aria-label="Entry type">
+          {(['tool', 'mcp'] as const).map((entryType) => (
+            <button
+              key={entryType}
+              type="button"
+              aria-pressed={values.entry_type === entryType}
+              onClick={() => handleEntryTypeChange(entryType)}
+              className={`rounded px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                values.entry_type === entryType
+                  ? 'bg-accent-tint text-accent'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              {entryType === 'tool' ? 'AI Tool' : 'MCP'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
         <div className="flex items-center justify-between">
           <label htmlFor="tool-name" className="block text-sm font-medium text-ink">
             Name <span className="text-accent">*</span>
@@ -211,93 +262,95 @@ export function ToolForm({
         )}
       </div>
 
-      <div>
-        <label htmlFor="tool-category" className="block text-sm font-medium text-ink">
-          Category <span className="text-accent">*</span>
-        </label>
-        <div className="mt-1.5 flex flex-wrap gap-2">
-          <select
-            id="tool-category"
-            required
-            aria-invalid={Boolean(errors.category)}
-            aria-describedby={errors.category ? 'tool-category-error' : undefined}
-            value={isAddingCategory ? '__add_category__' : values.category}
-            onChange={(event) => {
-              const nextCategory = event.target.value;
-              if (nextCategory === '__add_category__') {
-                setIsAddingCategory(true);
-                handleFieldChange('category', '');
-              } else {
-                setIsAddingCategory(false);
-                handleFieldChange('category', nextCategory);
-              }
-            }}
-            className={`archive-input min-w-0 flex-1 rounded-md px-3.5 py-2.5 text-sm text-ink focus:outline-none ${
-              errors.category ? 'border-danger' : ''
-            }`}
-          >
-            <option value="">Select a category</option>
-            {categories.map((category) => (
-              <option key={category.toLowerCase()} value={category}>
-                {category}
-              </option>
-            ))}
-            <option value="__add_category__">+ Add a new category</option>
-          </select>
-          {!isAddingCategory && (
-            <button
-              type="button"
-              onClick={() => {
-                setIsAddingCategory(true);
-                handleFieldChange('category', '');
-              }}
-              className="archive-chip inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium text-ink"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add category
-            </button>
-          )}
-        </div>
-        {isAddingCategory && (
-          <div className="mt-2">
-            <label
-              htmlFor="tool-new-category"
-              className="block text-sm font-medium text-ink"
-            >
-              New category name
-            </label>
-            <input
-              id="tool-new-category"
-              type="text"
+      {!isMcp && (
+        <div>
+          <label htmlFor="tool-category" className="block text-sm font-medium text-ink">
+            Category <span className="text-accent">*</span>
+          </label>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            <select
+              id="tool-category"
               required
-              maxLength={MAX_CATEGORY_LENGTH}
               aria-invalid={Boolean(errors.category)}
               aria-describedby={errors.category ? 'tool-category-error' : undefined}
-              value={values.category}
-              onChange={(event) => handleFieldChange('category', event.target.value)}
-              placeholder="e.g., Video generation"
-              className={`archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+              value={isAddingCategory ? '__add_category__' : values.category}
+              onChange={(event) => {
+                const nextCategory = event.target.value;
+                if (nextCategory === '__add_category__') {
+                  setIsAddingCategory(true);
+                  handleFieldChange('category', '');
+                } else {
+                  setIsAddingCategory(false);
+                  handleFieldChange('category', nextCategory);
+                }
+              }}
+              className={`archive-input min-w-0 flex-1 rounded-md px-3.5 py-2.5 text-sm text-ink focus:outline-none ${
                 errors.category ? 'border-danger' : ''
               }`}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                setIsAddingCategory(false);
-                handleFieldChange('category', '');
-              }}
-              className="mt-1.5 text-xs font-medium text-accent hover:underline"
             >
-              Choose an existing category
-            </button>
+              <option value="">Select a category</option>
+              {categories.map((category) => (
+                <option key={category.toLowerCase()} value={category}>
+                  {category}
+                </option>
+              ))}
+              <option value="__add_category__">+ Add a new category</option>
+            </select>
+            {!isAddingCategory && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddingCategory(true);
+                  handleFieldChange('category', '');
+                }}
+                className="archive-chip inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium text-ink"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add category
+              </button>
+            )}
           </div>
-        )}
-        {errors.category && (
-          <p id="tool-category-error" className="mt-1.5 text-xs text-danger">
-            {errors.category}
-          </p>
-        )}
-      </div>
+          {isAddingCategory && (
+            <div className="mt-2">
+              <label
+                htmlFor="tool-new-category"
+                className="block text-sm font-medium text-ink"
+              >
+                New category name
+              </label>
+              <input
+                id="tool-new-category"
+                type="text"
+                required
+                maxLength={MAX_CATEGORY_LENGTH}
+                aria-invalid={Boolean(errors.category)}
+                aria-describedby={errors.category ? 'tool-category-error' : undefined}
+                value={values.category}
+                onChange={(event) => handleFieldChange('category', event.target.value)}
+                placeholder="e.g., Video generation"
+                className={`archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                  errors.category ? 'border-danger' : ''
+                }`}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddingCategory(false);
+                  handleFieldChange('category', '');
+                }}
+                className="mt-1.5 text-xs font-medium text-accent hover:underline"
+              >
+                Choose an existing category
+              </button>
+            </div>
+          )}
+          {errors.category && (
+            <p id="tool-category-error" className="mt-1.5 text-xs text-danger">
+              {errors.category}
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
         <div className="flex items-center justify-between">
@@ -317,7 +370,11 @@ export function ToolForm({
           aria-describedby={errors.short_description ? 'tool-description-error' : undefined}
           value={values.short_description}
           onChange={(event) => handleFieldChange('short_description', event.target.value)}
-          placeholder="A brief summary of what the tool does and why it's useful..."
+          placeholder={
+            isMcp
+              ? 'Describe what this MCP server does and why it is useful...'
+              : "A brief summary of what the tool does and why it's useful..."
+          }
           className={`archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none resize-none ${
             errors.short_description ? 'border-danger' : ''
           }`}
@@ -329,90 +386,114 @@ export function ToolForm({
         )}
       </div>
 
-      <div>
-        <label htmlFor="tool-website" className="block text-sm font-medium text-ink">
-          Website link <span className="text-accent">*</span>
-        </label>
-        <div className="relative mt-1.5">
-          <Link2
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-          />
+      {isMcp && (
+        <div>
+          <label htmlFor="mcp-available-in" className="block text-sm font-medium text-ink">
+            Available in <span className="text-xs font-normal text-ink-subtle">(optional)</span>
+          </label>
           <input
-            id="tool-website"
-            type="url"
-            required
-            aria-invalid={Boolean(errors.website_url)}
-            aria-describedby={errors.website_url ? 'tool-website-error' : undefined}
-            value={values.website_url}
-            onChange={(event) => handleFieldChange('website_url', event.target.value)}
-            placeholder="https://example.com"
-            className={`archive-input w-full rounded-md py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
-              errors.website_url ? 'border-danger' : ''
-            }`}
+            id="mcp-available-in"
+            type="text"
+            value={values.available_in}
+            onChange={(event) => handleFieldChange('available_in', event.target.value)}
+            placeholder="Claude, ChatGPT, VS Code"
+            className="archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none"
           />
+          <p className="mt-1.5 text-xs text-ink-subtle">Separate apps with commas.</p>
         </div>
-        {errors.website_url && (
-          <p id="tool-website-error" className="mt-1.5 text-xs text-danger">
-            {errors.website_url}
-          </p>
-        )}
-      </div>
+      )}
 
-      <div>
-        <button
-          type="button"
-          aria-expanded={isGitHubFieldVisible}
-          aria-controls="tool-github-field"
-          onClick={() => setIsGitHubFieldVisible((visible) => !visible)}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
-        >
-          <Plus className="h-4 w-4" />
-          {isGitHubFieldVisible ? 'Hide repository' : 'Add a repository'}
-        </button>
-        {isGitHubFieldVisible && (
-          <div id="tool-github-field" className="mt-2">
-            <label htmlFor="tool-github" className="block text-sm font-medium text-ink">
-              Repository URL
-            </label>
-            <div className="relative mt-1.5">
-              <Link2
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-              />
-              <input
-                id="tool-github"
-                type="url"
-                aria-invalid={Boolean(errors.github_url)}
-                aria-describedby={errors.github_url ? 'tool-github-error' : undefined}
-                value={values.github_url}
-                onChange={(event) => handleFieldChange('github_url', event.target.value)}
-                placeholder="https://github.com/owner/repository"
-                className={`archive-input w-full rounded-md py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
-                  errors.github_url ? 'border-danger' : ''
-                }`}
-              />
-            </div>
-            {errors.github_url && (
-              <p id="tool-github-error" className="mt-1.5 text-xs text-danger">
-                {errors.github_url}
-              </p>
-            )}
+      {!isMcp && (
+        <div>
+          <label htmlFor="tool-website" className="block text-sm font-medium text-ink">
+            Website link <span className="text-accent">*</span>
+          </label>
+          <div className="relative mt-1.5">
+            <Link2
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+            />
+            <input
+              id="tool-website"
+              type="url"
+              required
+              aria-invalid={Boolean(errors.website_url)}
+              aria-describedby={errors.website_url ? 'tool-website-error' : undefined}
+              value={values.website_url}
+              onChange={(event) => handleFieldChange('website_url', event.target.value)}
+              placeholder="https://example.com"
+              className={`archive-input w-full rounded-md py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                errors.website_url ? 'border-danger' : ''
+              }`}
+            />
           </div>
-        )}
-      </div>
+          {errors.website_url && (
+            <p id="tool-website-error" className="mt-1.5 text-xs text-danger">
+              {errors.website_url}
+            </p>
+          )}
+        </div>
+      )}
 
-      <label className="flex items-center gap-2.5 text-sm text-ink">
-        <input
-          type="checkbox"
-          checked={values.is_premium}
-          onChange={(event) => handlePremiumChange(event.target.checked)}
-          className="h-4 w-4 rounded border-divider accent-accent"
-        />
-        Mark as Pro
-      </label>
+      {!isMcp && (
+        <div>
+          <button
+            type="button"
+            aria-expanded={isGitHubFieldVisible}
+            aria-controls="tool-github-field"
+            onClick={() => setIsGitHubFieldVisible((visible) => !visible)}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+          >
+            <Plus className="h-4 w-4" />
+            {isGitHubFieldVisible ? 'Hide repository' : 'Add a repository'}
+          </button>
+          {isGitHubFieldVisible && (
+            <div id="tool-github-field" className="mt-2">
+              <label htmlFor="tool-github" className="block text-sm font-medium text-ink">
+                Repository URL
+              </label>
+              <div className="relative mt-1.5">
+                <Link2
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+                />
+                <input
+                  id="tool-github"
+                  type="url"
+                  aria-invalid={Boolean(errors.github_url)}
+                  aria-describedby={errors.github_url ? 'tool-github-error' : undefined}
+                  value={values.github_url}
+                  onChange={(event) => handleFieldChange('github_url', event.target.value)}
+                  placeholder="https://github.com/owner/repository"
+                  className={`archive-input w-full rounded-md py-2.5 pl-10 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                    errors.github_url ? 'border-danger' : ''
+                  }`}
+                />
+              </div>
+              {errors.github_url && (
+                <p id="tool-github-error" className="mt-1.5 text-xs text-danger">
+                  {errors.github_url}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
-      <div className="rounded-lg border border-divider bg-surface-2/45 p-4">
+      {!isMcp && (
+        <label className="flex items-center gap-2.5 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={values.is_premium}
+            onChange={(event) => handlePremiumChange(event.target.checked)}
+            className="h-4 w-4 rounded border-divider accent-accent"
+          />
+          Mark as Pro
+        </label>
+      )}
+
+      {!isMcp && (
+        <div className="rounded-lg border border-divider bg-surface-2/45 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-medium text-ink">
             Logo <span className="text-xs font-normal text-ink-subtle">(optional)</span>
@@ -520,6 +601,7 @@ export function ToolForm({
           </div>
         </div>
       </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-5">
         <Link
@@ -549,7 +631,9 @@ export function ToolForm({
             ) : (
               !editingTool && <Plus className="h-4 w-4" />
             )}
-            <span>{editingTool ? 'Save changes' : 'Add tool'}</span>
+            <span>
+              {editingTool ? 'Save changes' : isMcp ? 'Add MCP' : 'Add tool'}
+            </span>
           </button>
         </div>
       </div>

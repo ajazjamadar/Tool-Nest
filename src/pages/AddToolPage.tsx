@@ -38,16 +38,16 @@ export function AddToolPage({
       <div className="archive-enter-1 archive-panel rounded-xl p-6 sm:p-8">
         <div className="border-b border-divider pb-5 mb-6">
           <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
-            Add a Tool
+            Add to Directory
           </p>
           <h1
             id="add-tool-heading"
             className="mt-1.5 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
           >
-            Add a new AI tool
+            Add an AI tool or MCP
           </h1>
           <p className="mt-1.5 text-sm text-ink-muted">
-            Save an AI product with its website, optional GitHub repository, and Pro status.
+            Choose an entry type, then add the details for an AI tool or MCP server.
           </p>
         </div>
 

@@ -99,7 +99,11 @@ export function App() {
   const handleCreateTool = async (values: ToolFormValues, logoFile: File | null) => {
     const created = await createTool(values, logoFile);
     setTools((prev) => [created, ...prev]);
-    setNotice(`Added "${created.name}" to your library.`);
+    setNotice(
+      values.entry_type === 'mcp'
+        ? `Added MCP "${created.name}" to your library.`
+        : `Added "${created.name}" to your library.`,
+    );
     return created;
   };
 
@@ -113,7 +117,11 @@ export function App() {
       previousLogoUrl: tool.logo_url,
     });
     setTools((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-    setNotice(`Updated "${updated.name}".`);
+    setNotice(
+      values.entry_type === 'mcp'
+        ? `Updated MCP "${updated.name}".`
+        : `Updated "${updated.name}".`,
+    );
     return updated;
   };
 
@@ -124,7 +132,8 @@ export function App() {
   };
 
   const canBrowse = isSupabaseConfigured && !loadError;
-  const categories = getCategoryOptions(tools);
+  const aiTools = tools.filter((tool) => tool.entry_type !== 'mcp');
+  const categories = getCategoryOptions(aiTools);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `border-b py-1 text-sm font-medium transition-colors ${
@@ -275,7 +284,7 @@ export function App() {
             path="/"
             element={
               <HomePage
-                tools={tools}
+                tools={aiTools}
                 isLoading={isLoading}
                 canBrowse={canBrowse}
               />
@@ -325,7 +334,7 @@ export function App() {
           />
           <Route
             path="/about"
-            element={<AboutPage toolCount={tools.length} canBrowse={canBrowse} />}
+            element={<AboutPage toolCount={aiTools.length} canBrowse={canBrowse} />}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
