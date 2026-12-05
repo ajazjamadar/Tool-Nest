@@ -32,7 +32,7 @@ This script creates:
 - Row Level Security (RLS) policies allowing read, insert, update, and delete access for a personal/single-workspace catalog. *(If you later add user accounts, update these policies to require `authenticated` users.)*
 - A public `tool-logos` Storage bucket (2 MB limit, image MIME types only) and storage access policies for uploaded logos.
 
-For an existing database, run [`004_add_category_and_legacy_columns.sql`](./supabase/migrations/004_add_category_and_legacy_columns.sql) in the Supabase SQL Editor. It adds any missing GitHub repository, Premium status, and category columns without changing existing tool entries, then refreshes the API schema cache. You can also rerun `supabase/schema.sql`.
+For an existing database, rerun [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It adds any missing GitHub repository, Premium status, and category columns without changing existing tool entries, then refreshes the API schema cache.
 
 ---
 
