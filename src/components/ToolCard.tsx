@@ -1,27 +1,27 @@
 import { ArrowUpRight, Pencil, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { ToolEntry } from '../types/tool';
 import { getDisplayHostname, getPrimaryTopicLabel, isValidHttpUrl } from '../lib/validation';
 import { ToolLogo } from './ToolLogo';
 
 interface ToolCardProps {
   tool: ToolEntry;
-  onEdit: (tool: ToolEntry) => void;
   onDelete: (tool: ToolEntry) => void;
 }
 
-export function ToolCard({ tool, onEdit, onDelete }: ToolCardProps) {
+export function ToolCard({ tool, onDelete }: ToolCardProps) {
   const safeHref = isValidHttpUrl(tool.website_url) ? tool.website_url : undefined;
   const hostname = getDisplayHostname(tool.website_url);
   const topicLabel = getPrimaryTopicLabel(tool);
 
   return (
-    <article className="group flex flex-col justify-between rounded-lg border border-rule bg-card transition-all duration-150 hover:border-ink/35 hover:shadow-[0_4px_16px_rgba(21,21,19,0.05)]">
+    <article className="glass-card group flex flex-col justify-between rounded-2xl transition-all duration-200 hover:-translate-y-0.5">
       <a
         href={safeHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Open ${tool.name} website in a new tab`}
-        className="flex flex-1 flex-col p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset rounded-t-lg"
+        className="flex flex-1 flex-col p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset rounded-t-2xl"
       >
         <div className="flex items-start gap-3.5">
           <ToolLogo name={tool.name} logoUrl={tool.logo_url} size="md" />
@@ -31,7 +31,7 @@ export function ToolCard({ tool, onEdit, onDelete }: ToolCardProps) {
                 {tool.name}
               </h2>
               {topicLabel && (
-                <span className="shrink-0 rounded-full border border-rule bg-paper px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                <span className="glass-chip shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-ink-muted">
                   {topicLabel}
                 </span>
               )}
@@ -50,21 +50,20 @@ export function ToolCard({ tool, onEdit, onDelete }: ToolCardProps) {
         </div>
       </a>
 
-      <div className="flex items-center justify-end gap-1 border-t border-rule bg-paper/55 px-4 py-2 rounded-b-lg">
-        <button
-          type="button"
-          onClick={() => onEdit(tool)}
+      <div className="glass-subbar flex items-center justify-end gap-1 px-4 py-2.5 rounded-b-2xl">
+        <Link
+          to={`/tools/${tool.id}/edit`}
           aria-label={`Edit ${tool.name}`}
-          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-stone hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-black/5 dark:hover:bg-white/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Pencil className="h-3.5 w-3.5" />
           Edit
-        </button>
+        </Link>
         <button
           type="button"
           onClick={() => onDelete(tool)}
           aria-label={`Delete ${tool.name}`}
-          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-danger-tint hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-danger-tint hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
         >
           <Trash2 className="h-3.5 w-3.5" />
           Delete

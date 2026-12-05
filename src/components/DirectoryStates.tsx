@@ -1,4 +1,5 @@
 import { AlertCircle, BookOpen, Database, Plus, RefreshCw, SearchX } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export function LoadingGrid() {
   return (
@@ -9,25 +10,25 @@ export function LoadingGrid() {
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="flex flex-col justify-between rounded-lg border border-rule bg-card animate-pulse"
+          className="glass-card flex flex-col justify-between rounded-2xl animate-pulse"
         >
           <div className="p-5">
             <div className="flex items-start gap-3.5">
-              <div className="h-12 w-12 rounded-md bg-stone" />
+              <div className="h-12 w-12 rounded-xl bg-divider" />
               <div className="flex-1 space-y-2 pt-1">
-                <div className="h-4 w-2/3 rounded-sm bg-stone" />
-                <div className="h-3 w-1/3 rounded-sm bg-stone/70" />
+                <div className="h-4 w-2/3 rounded bg-divider" />
+                <div className="h-3 w-1/3 rounded bg-divider" />
               </div>
             </div>
             <div className="mt-4 space-y-2">
-              <div className="h-3 w-full rounded-sm bg-stone/80" />
-              <div className="h-3 w-5/6 rounded-sm bg-stone/80" />
-              <div className="h-3 w-2/3 rounded-sm bg-stone/60" />
+              <div className="h-3 w-full rounded bg-divider" />
+              <div className="h-3 w-5/6 rounded bg-divider" />
+              <div className="h-3 w-2/3 rounded bg-divider" />
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-rule bg-paper/55 px-4 py-2.5 rounded-b-lg">
-            <div className="h-5 w-12 rounded-md bg-stone" />
-            <div className="h-5 w-14 rounded-md bg-stone" />
+          <div className="glass-subbar flex justify-end gap-2 px-4 py-2.5 rounded-b-2xl">
+            <div className="h-5 w-12 rounded-lg bg-divider" />
+            <div className="h-5 w-14 rounded-lg bg-divider" />
           </div>
         </div>
       ))}
@@ -53,49 +54,49 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
   return (
     <div
       role="alert"
-      className="mx-auto max-w-xl rounded-lg border border-danger-rule bg-card p-8 text-center"
+      className="glass-panel mx-auto max-w-xl rounded-2xl p-8 text-center"
     >
-      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-md border border-danger-rule bg-danger-tint text-danger">
+      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-danger-rule bg-danger-tint text-danger">
         {isSetupGuide ? <Database className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
       </div>
       <h2 className="mt-4 font-serif text-xl font-medium text-ink">{heading}</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">{message}</p>
 
       {variant === 'config' && (
-        <ol className="mt-5 space-y-2 rounded-md border border-rule bg-paper p-4 text-left text-xs leading-relaxed text-ink-muted">
+        <ol className="glass-chip mt-5 space-y-2 rounded-xl p-4 text-left text-xs leading-relaxed text-ink-muted">
           <li className="font-semibold text-ink uppercase tracking-wider text-[11px]">
             Setup checklist
           </li>
           <li>
-            1. Copy <code className="rounded-sm bg-stone px-1.5 py-0.5 text-ink">.env.example</code>{' '}
-            to <code className="rounded-sm bg-stone px-1.5 py-0.5 text-ink">.env</code>.
+            1. Copy <code className="rounded bg-divider px-1.5 py-0.5 text-ink">.env.example</code>{' '}
+            to <code className="rounded bg-divider px-1.5 py-0.5 text-ink">.env</code>.
           </li>
           <li>
             2. Add your{' '}
-            <code className="rounded-sm bg-stone px-1.5 py-0.5 text-ink">VITE_SUPABASE_URL</code>{' '}
+            <code className="rounded bg-divider px-1.5 py-0.5 text-ink">VITE_SUPABASE_URL</code>{' '}
             and{' '}
-            <code className="rounded-sm bg-stone px-1.5 py-0.5 text-ink">
+            <code className="rounded bg-divider px-1.5 py-0.5 text-ink">
               VITE_SUPABASE_ANON_KEY
             </code>
             .
           </li>
           <li>
             3. Run{' '}
-            <code className="rounded-sm bg-stone px-1.5 py-0.5 text-ink">supabase/schema.sql</code>{' '}
+            <code className="rounded bg-divider px-1.5 py-0.5 text-ink">supabase/schema.sql</code>{' '}
             in the Supabase SQL Editor and restart the dev server.
           </li>
         </ol>
       )}
 
       {variant === 'schema' && (
-        <ol className="mt-5 space-y-2 rounded-md border border-rule bg-paper p-4 text-left text-xs leading-relaxed text-ink-muted">
+        <ol className="glass-chip mt-5 space-y-2 rounded-xl p-4 text-left text-xs leading-relaxed text-ink-muted">
           <li className="font-semibold text-ink uppercase tracking-wider text-[11px]">
             Database setup
           </li>
           <li>1. Open your Supabase project dashboard and go to the SQL Editor.</li>
           <li>
             2. Paste the contents of{' '}
-            <code className="rounded-sm bg-stone px-1.5 py-0.5 text-ink">supabase/schema.sql</code>{' '}
+            <code className="rounded bg-divider px-1.5 py-0.5 text-ink">supabase/schema.sql</code>{' '}
             and click Run.
           </li>
           <li>3. Click Retry connection below once the SQL completes.</li>
@@ -106,7 +107,7 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
         <button
           type="button"
           onClick={onRetry}
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-rule-strong bg-paper px-5 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone focus-visible:outline-2 focus-visible:outline-accent"
+          className="glass-chip mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-medium text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
         >
           <RefreshCw className="h-4 w-4" />
           {variant === 'schema' ? 'Retry connection' : 'Try again'}
@@ -119,22 +120,20 @@ export function ErrorState({ message, variant = 'network', onRetry }: ErrorState
 interface EmptyStateProps {
   searchQuery: string;
   hasActiveFilter?: boolean;
-  onAddTool: () => void;
   onClearFilters: () => void;
 }
 
 export function EmptyState({
   searchQuery,
   hasActiveFilter = false,
-  onAddTool,
   onClearFilters,
 }: EmptyStateProps) {
   const hasSearch = searchQuery.trim().length > 0;
   const isFiltered = hasSearch || hasActiveFilter;
 
   return (
-    <div className="mx-auto max-w-md rounded-lg border border-dashed border-rule-strong bg-card p-10 text-center">
-      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-md border border-rule bg-stone text-ink-muted">
+    <div className="glass-panel mx-auto max-w-md rounded-2xl p-10 text-center">
+      <div className="glass-logo mx-auto flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted">
         {isFiltered ? <SearchX className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
       </div>
       <h2 className="mt-4 font-serif text-xl font-medium text-ink">
@@ -153,19 +152,18 @@ export function EmptyState({
           <button
             type="button"
             onClick={onClearFilters}
-            className="rounded-full border border-rule-strong bg-card px-5 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone focus-visible:outline-2 focus-visible:outline-accent"
+            className="glass-chip rounded-full px-5 py-2 text-sm font-medium text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
           >
             Clear search
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={onAddTool}
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          <Link
+            to="/add"
+            className="inline-flex items-center gap-2 rounded-full bg-primary-bg px-5 py-2.5 text-sm font-medium text-primary-ink transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Plus className="h-4 w-4" />
             Add your first tool
-          </button>
+          </Link>
         )}
       </div>
     </div>

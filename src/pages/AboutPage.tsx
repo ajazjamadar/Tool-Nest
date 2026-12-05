@@ -1,0 +1,165 @@
+import { useState } from 'react';
+import { ArrowLeft, ArrowUpRight, Github, Globe, Linkedin, Mail, MapPin, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+interface AboutPageProps {
+  toolCount: number;
+  canBrowse: boolean;
+}
+
+const FOCUS_AREAS = [
+  'AWS Cloud',
+  'Kubernetes',
+  'Terraform',
+  'Docker',
+  'CI/CD',
+  'Java 21',
+  'Spring Boot',
+  'Python',
+  'React',
+] as const;
+
+export function AboutPage({ toolCount, canBrowse }: AboutPageProps) {
+  const [photoError, setPhotoError] = useState(false);
+
+  return (
+    <section aria-labelledby="about-heading" className="mx-auto max-w-3xl space-y-6">
+      <div className="glass-panel rounded-2xl p-6 sm:p-10">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          <div className="glass-logo relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl p-1 sm:h-32 sm:w-32">
+            {!photoError ? (
+              <img
+                src="/images/ejazuddin.jpg"
+                alt="Md Ejazuddin Jamadar"
+                className="h-full w-full rounded-xl object-cover object-top"
+                onError={() => setPhotoError(true)}
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center rounded-xl font-serif text-2xl font-medium text-ink-muted"
+              >
+                EJ
+              </div>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-ink-subtle">
+              About ToolNest &amp; Creator
+            </p>
+            <h1
+              id="about-heading"
+              className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl"
+            >
+              Md Ejazuddin Jamadar
+            </h1>
+            <p className="mt-1 text-sm font-medium text-accent">
+              Software &amp; Platform Engineer at Desisle
+            </p>
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-ink-subtle">
+              <MapPin className="h-3.5 w-3.5" />
+              <span>Bengaluru, India</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-7 space-y-4 border-t border-divider pt-6 text-sm leading-relaxed text-ink-muted sm:text-base">
+          <p>
+            <strong className="font-medium text-ink">ToolNest</strong> is my personal library of
+            useful AI tools worth revisiting—currently holding{' '}
+            <span className="font-medium text-ink tabular-nums">
+              {toolCount} {toolCount === 1 ? 'tool' : 'tools'}
+            </span>
+            . Instead of keeping links scattered across browser tabs and bookmarks, it brings each
+            tool&apos;s logo, short summary, and direct website together in one searchable index.
+          </p>
+          <p>
+            Alongside curating AI products here, my engineering work focuses on AWS cloud
+            architecture, Infrastructure as Code with Terraform and Ansible, Docker and Kubernetes
+            orchestration, automated CI/CD pipelines, and backend systems built with Java 21,
+            Spring Boot, and Python.
+          </p>
+        </div>
+
+        <div className="mt-6">
+          <p className="text-[11px] font-medium uppercase tracking-widest text-ink-subtle">
+            Core Toolkit
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {FOCUS_AREAS.map((skill) => (
+              <span
+                key={skill}
+                className="glass-chip rounded-full px-3 py-1 text-xs font-medium text-ink-muted"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-7 flex flex-wrap items-center gap-2.5 border-t border-divider pt-6">
+          <a
+            href="https://portfolioejazuddin.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="glass-chip inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            <span>Portfolio</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+
+          <a
+            href="https://github.com/ajazjamadar"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="glass-chip inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Github className="h-3.5 w-3.5" />
+            <span>GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+
+          <a
+            href="https://www.linkedin.com/in/md-ejazuddin-jamadar-359810258"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="glass-chip inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Linkedin className="h-3.5 w-3.5" />
+            <span>LinkedIn</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+
+          <a
+            href="mailto:mdejazuddinjamadar@gmail.com"
+            className="glass-chip inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            <span>Email</span>
+          </a>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-divider pt-6">
+          <Link
+            to="/tools"
+            className="glass-chip inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Browse tools
+          </Link>
+          {canBrowse && (
+            <Link
+              to="/add"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary-bg px-5 py-2 text-sm font-medium text-primary-ink transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Plus className="h-4 w-4" />
+              Add a tool
+            </Link>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

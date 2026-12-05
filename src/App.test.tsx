@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ToolEntry } from './types/tool';
 
@@ -52,12 +53,90 @@ const INITIAL_TOOLS: ToolEntry[] = [
   },
 ];
 
-describe('ToolNest App', () => {
+function renderApp(initialEntries: string[] = ['/tools']) {
+  return render(
+    <MemoryRouter initialEntries={initialEntries}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+describe('ToolNest Multi-Page App', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    document.documentElement.classList.remove('dark');
   });
 
-  it('shows loading state and then renders tool cards with safe external links', async () => {
+  it('toggles between light and dark modes in the header', async () => {
+    const user = userEvent.setup();
+    mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
+
+    renderApp(['/']);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    const toDarkBtn = screen.getByRole('button', { name: /Switch to dark mode/i });
+    await user.click(toDarkBtn);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('toolnest-theme')).toBe('dark');
+
+    const toLightBtn = screen.getByRole('button', { name: /Switch to light mode/i });
+    await user.click(toLightBtn);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('toolnest-theme')).toBe('light');
+  });
+
+  it('renders separate Home, Tools, and About pages via navigation', async () => {
+    const user = userEvent.setup();
+    mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
+
+    renderApp(['/']);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: /A calm, personal home for the AI tools you discover/i,
+      }),
+    ).toBeInTheDocument();
+
+    const nav = screen.getByRole('navigation', { name: /Primary/i });
+    const homeLink = within(nav).getByRole('link', { name: /^Home$/i });
+    const toolsLink = within(nav).getByRole('link', { name: /^Tools$/i });
+    const aboutLink = within(nav).getByRole('link', { name: /^About$/i });
+
+    expect(homeLink).toHaveAttribute('aria-current', 'page');
+
+    await user.click(toolsLink);
+    expect(
+      await screen.findByRole('heading', { name: /A quiet index of useful AI tools/i }),
+    ).toBeInTheDocument();
+    expect(toolsLink).toHaveAttribute('aria-current', 'page');
+
+    const filterGroup = screen.getByRole('group', { name: /Browse by category/i });
+    await user.click(within(filterGroup).getByRole('button', { name: /Coding \(1\)/i }));
+    expect(screen.queryByText('Perplexity')).not.toBeInTheDocument();
+    expect(screen.getByText('Cursor')).toBeInTheDocument();
+
+    await user.click(within(filterGroup).getByRole('button', { name: /All \(2\)/i }));
+    expect(screen.getByText('Perplexity')).toBeInTheDocument();
+
+    await user.click(aboutLink);
+    expect(
+      await screen.findByRole('heading', { name: /Md Ejazuddin Jamadar/i }),
+    ).toBeInTheDocument();
+    expect(aboutLink).toHaveAttribute('aria-current', 'page');
+
+    const portrait = screen.getByRole('img', { name: /Md Ejazuddin Jamadar/i });
+    expect(portrait).toHaveAttribute('src', '/images/ejazuddin.jpg');
+
+    const portfolioLink = screen.getByRole('link', { name: /Portfolio/i });
+    expect(portfolioLink).toHaveAttribute('href', 'https://portfolioejazuddin.vercel.app/');
+    expect(portfolioLink).toHaveAttribute('target', '_blank');
+    expect(portfolioLink).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('shows loading state and then renders tool cards with safe external links on /tools', async () => {
     let resolveFetch!: (tools: ToolEntry[]) => void;
     mockFetchTools.mockImplementation(
       () =>
@@ -66,7 +145,7 @@ describe('ToolNest App', () => {
         }),
     );
 
-    render(<App />);
+    renderApp(['/tools']);
     expect(screen.getByLabelText('Loading tools')).toBeInTheDocument();
 
     resolveFetch(INITIAL_TOOLS);
@@ -88,7 +167,7 @@ describe('ToolNest App', () => {
       .mockRejectedValueOnce(new Error('Database connection failed'))
       .mockResolvedValueOnce(INITIAL_TOOLS);
 
-    render(<App />);
+    renderApp(['/tools']);
 
     expect(await screen.findByText('Unable to load tools')).toBeInTheDocument();
     expect(screen.getByText('Database connection failed')).toBeInTheDocument();
@@ -97,61 +176,27 @@ describe('ToolNest App', () => {
     expect(await screen.findByText('Perplexity')).toBeInTheDocument();
   });
 
-  it('shows database setup instructions and disables Add tool when tools table is missing', async () => {
+  it('shows database setup instructions and disables Add a tool when tools table is missing', async () => {
     const user = userEvent.setup();
     mockFetchTools
       .mockRejectedValueOnce(new SchemaNotInitializedError())
       .mockResolvedValueOnce(INITIAL_TOOLS);
 
-    render(<App />);
+    renderApp(['/tools']);
 
     expect(await screen.findByText('Initialize your Supabase database')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Add a tool/i })).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: /Retry connection/i }));
     expect(await screen.findByText('Perplexity')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Add a tool/i })).toBeEnabled();
-  });
-
-  it('renders accessible navigation and the Tools and About sections', async () => {
-    const user = userEvent.setup();
-    mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
-
-    render(<App />);
-    await screen.findByText('Perplexity');
-
-    const nav = screen.getByRole('navigation', { name: /Primary/i });
-    const toolsLink = within(nav).getByRole('link', { name: /^Tools$/i });
-    const aboutLink = within(nav).getByRole('link', { name: /^About$/i });
-
-    expect(toolsLink).toHaveAttribute('href', '#tools');
-    expect(toolsLink).toHaveAttribute('aria-current', 'location');
-    expect(aboutLink).toHaveAttribute('href', '#about');
-
-    expect(
-      screen.getByRole('heading', { name: /A quiet index of useful AI tools/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /About ToolNest/i })).toBeInTheDocument();
-
-    // Category filter pills inferred from loaded tools
-    const filterGroup = screen.getByRole('group', { name: /Browse by category/i });
-    const codingPill = within(filterGroup).getByRole('button', { name: /Coding \(1\)/i });
-    await user.click(codingPill);
-    expect(screen.queryByText('Perplexity')).not.toBeInTheDocument();
-    expect(screen.getByText('Cursor')).toBeInTheDocument();
-
-    await user.click(within(filterGroup).getByRole('button', { name: /All \(2\)/i }));
-    expect(screen.getByText('Perplexity')).toBeInTheDocument();
-
-    await user.click(aboutLink);
-    expect(aboutLink).toHaveAttribute('aria-current', 'location');
+    expect(screen.getByRole('link', { name: /Add a tool/i })).toBeInTheDocument();
   });
 
   it('filters by name or description and shows empty state when no match exists', async () => {
     const user = userEvent.setup();
     mockFetchTools.mockResolvedValue(INITIAL_TOOLS);
 
-    render(<App />);
+    renderApp(['/tools']);
     await screen.findByText('Perplexity');
 
     const searchInput = screen.getByPlaceholderText(/Search by name or description/i);
@@ -170,7 +215,7 @@ describe('ToolNest App', () => {
     expect(screen.getByText('Cursor')).toBeInTheDocument();
   });
 
-  it('validates and adds a new tool', async () => {
+  it('navigates to /add, validates fields, and adds a new tool', async () => {
     const user = userEvent.setup();
     mockFetchTools.mockResolvedValue([]);
     mockCreateTool.mockResolvedValue({
@@ -183,26 +228,27 @@ describe('ToolNest App', () => {
       updated_at: '2026-02-03T10:00:00Z',
     });
 
-    render(<App />);
+    renderApp(['/tools']);
     expect(await screen.findByText('Your ToolNest catalog is empty')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Add your first tool/i }));
-    const dialog = screen.getByRole('dialog');
+    await user.click(screen.getByRole('link', { name: /Add your first tool/i }));
+    expect(
+      await screen.findByRole('heading', { name: /Add a new AI tool/i }),
+    ).toBeInTheDocument();
 
-    // Submit empty form to trigger validation errors
-    await user.click(within(dialog).getByRole('button', { name: /^Add tool$/i }));
-    expect(within(dialog).getByText('Tool name is required.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Short description is required.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Website link is required.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Add tool$/i }));
+    expect(screen.getByText('Tool name is required.')).toBeInTheDocument();
+    expect(screen.getByText('Short description is required.')).toBeInTheDocument();
+    expect(screen.getByText('Website link is required.')).toBeInTheDocument();
 
-    await user.type(within(dialog).getByLabelText(/Name/i), 'Runway');
+    await user.type(screen.getByLabelText(/Name/i), 'Runway');
     await user.type(
-      within(dialog).getByLabelText(/Short description/i),
+      screen.getByLabelText(/Short description/i),
       'Generative video creation suite.',
     );
-    await user.type(within(dialog).getByLabelText(/Website link/i), 'https://runwayml.com');
+    await user.type(screen.getByLabelText(/Website link/i), 'https://runwayml.com');
 
-    await user.click(within(dialog).getByRole('button', { name: /^Add tool$/i }));
+    await user.click(screen.getByRole('button', { name: /^Add tool$/i }));
 
     await waitFor(() => {
       expect(mockCreateTool).toHaveBeenCalledWith(
@@ -219,7 +265,7 @@ describe('ToolNest App', () => {
     expect(await screen.findByText('Runway')).toBeInTheDocument();
   });
 
-  it('edits and deletes an existing tool', async () => {
+  it('navigates to /tools/:id/edit to update a tool and deletes via confirmation dialog', async () => {
     const user = userEvent.setup();
     mockFetchTools.mockResolvedValue([INITIAL_TOOLS[0]]);
     mockUpdateTool.mockResolvedValue({
@@ -228,20 +274,19 @@ describe('ToolNest App', () => {
     });
     mockDeleteTool.mockResolvedValue(undefined);
 
-    render(<App />);
+    renderApp(['/tools']);
     await screen.findByText('Perplexity');
 
-    // Edit
-    await user.click(screen.getByRole('button', { name: /Edit Perplexity/i }));
-    const editDialog = screen.getByRole('dialog');
-    const nameInput = within(editDialog).getByLabelText(/Name/i);
+    await user.click(screen.getByRole('link', { name: /Edit Perplexity/i }));
+    expect(await screen.findByRole('heading', { name: /Edit Perplexity/i })).toBeInTheDocument();
+
+    const nameInput = screen.getByLabelText(/Name/i);
     await user.clear(nameInput);
     await user.type(nameInput, 'Perplexity Pro');
-    await user.click(within(editDialog).getByRole('button', { name: /Save changes/i }));
+    await user.click(screen.getByRole('button', { name: /Save changes/i }));
 
     expect(await screen.findByText('Perplexity Pro')).toBeInTheDocument();
 
-    // Delete
     await user.click(screen.getByRole('button', { name: /Delete Perplexity Pro/i }));
     const deleteDialog = screen.getByRole('dialog');
     expect(within(deleteDialog).getByText(/Delete “Perplexity Pro”\?/i)).toBeInTheDocument();

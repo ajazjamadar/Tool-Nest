@@ -48,17 +48,17 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs"
       onClick={() => {
         if (!isDeleting) onCancel();
       }}
     >
       <div
-        className="w-full max-w-md rounded-lg border border-rule-strong bg-card p-6 shadow-md"
+        className="glass-panel w-full max-w-md rounded-2xl p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-danger-rule bg-danger-tint text-danger">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-danger-rule bg-danger-tint text-danger">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -74,18 +74,18 @@ export function DeleteConfirmModal({ tool, onCancel, onConfirm }: DeleteConfirmM
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-sm border border-danger-rule bg-danger-tint px-3.5 py-2.5 text-sm text-danger"
+            className="mt-4 rounded-xl border border-danger-rule bg-danger-tint px-3.5 py-2.5 text-sm text-danger"
           >
             {error}
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-rule pt-4">
+        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-divider pt-4">
           <button
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="rounded-full border border-rule-strong bg-card px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone disabled:opacity-50"
+            className="glass-chip rounded-full px-4 py-2 text-sm font-medium text-ink transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
