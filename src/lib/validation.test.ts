@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import {
+  filterTools,
+  getDisplayHostname,
+  isValidHttpUrl,
+  MAX_LOGO_FILE_BYTES,
+  validateLogoFile,
+  validateToolForm,
+} from './validation';
+import type { ToolEntry } from '../types/tool';
+
+describe('isValidHttpUrl', () => {
+  it('accepts valid http and https URLs', () => {
+    expect(isValidHttpUrl('https://cursor.com')).toBe(true);
+    expect(isValidHttpUrl('http://localhost:3000/tools')).toBe(true);
+    expect(isValidHttpUrl('https://sub.domain.ai/path?q=1')).toBe(true);
+  });
+
+  it('rejects non-http schemes, empty strings, and malformed URLs', () => {
+    expect(isValidHttpUrl('')).toBe(false);
+    expect(isValidHttpUrl('cursor.com')).toBe(false);
+    expect(isValidHttpUrl('javascript:alert(1)')).toBe(false);
+    expect(isValidHttpUrl('ftp://files.example.com')).toBe(false);
+    expect(isValidHttpUrl('https://example .com')).toBe(false);
+  });
+});
+
+describe('validateToolForm', () => {
+  it('requires name, short_description, and valid website_url', () => {
+    const errors = validateToolForm({
+      name: '   ',
+      short_description: '',
+      website_url: 'not-a-url',
+      logo_url: '',
+    });
+
+    expect(errors.name).toBeDefined();
+    expect(errors.short_description).toBeDefined();
+    expect(errors.website_url).toBeDefined();
+    expect(errors.logo_url).toBeUndefined();
+  });
+
+  it('validates optional logo_url when provided in url mode', () => {
+    const errors = validateToolForm(
+      {
+        name: 'Perplexity',
+        short_description: 'AI-powered answer engine.',
+        website_url: 'https://www.perplexity.ai',
+        logo_url: 'invalid-logo-url',
+      },
+      { logoMode: 'url' },
+    );
+
+    expect(errors.logo_url).toBeDefined();
+  });
+
+  it('passes when required fields are valid and logo is omitted', () => {
+    const errors = validateToolForm({
+      name: 'Perplexity',
+      short_description: 'AI-powered answer engine with citations.',
+      website_url: 'https://www.perplexity.ai',
+      logo_url: '',
+    });
+
+    expect(errors).toEqual({});
+  });
+});
+
+describe('validateLogoFile', () => {
+  it('rejects unsupported file types and oversized files', () => {
+    const badType = new File(['hello'], 'script.txt', { type: 'text/plain' });
+    expect(validateLogoFile(badType)).toBeTruthy();
+
+    const oversized = new File([new Uint8Array(MAX_LOGO_FILE_BYTES + 1)], 'big.png', {
+      type: 'image/png',
+    });
+    expect(validateLogoFile(oversized)).toBeTruthy();
+
+    const valid = new File(['png-bytes'], 'logo.png', { type: 'image/png' });
+    expect(validateLogoFile(valid)).toBeNull();
+  });
+});
+
+describe('filterTools & getDisplayHostname', () => {
+  const sampleTools: ToolEntry[] = [
+    {
+      id: '1',
+      name: 'Cursor',
+      logo_url: null,
+      short_description: 'AI code editor built for pair programming.',
+      website_url: 'https://www.cursor.com',
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    },
+    {
+      id: '2',
+      name: 'Midjourney',
+      logo_url: 'https://example.com/mj.png',
+      short_description: 'Text-to-image generation lab.',
+      website_url: 'https://midjourney.com',
+      created_at: '2026-01-02T00:00:00Z',
+      updated_at: '2026-01-02T00:00:00Z',
+    },
+  ];
+
+  it('filters by name and description case-insensitively', () => {
+    expect(filterTools(sampleTools, 'cursor')).toHaveLength(1);
+    expect(filterTools(sampleTools, 'IMAGE GENERATION')).toHaveLength(1);
+    expect(filterTools(sampleTools, 'nonexistent')).toHaveLength(0);
+    expect(filterTools(sampleTools, '   ')).toHaveLength(2);
+  });
+
+  it('strips www. from hostnames', () => {
+    expect(getDisplayHostname('https://www.cursor.com/pricing')).toBe('cursor.com');
+  });
+});

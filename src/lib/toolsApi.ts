@@ -1,0 +1,166 @@
+import type { ToolEntry, ToolFormValues } from '../types/tool';
+import { getSupabaseClient } from './supabase';
+
+export const TOOLS_TABLE = 'tools';
+export const LOGO_BUCKET = 'tool-logos';
+
+function requireClient() {
+  const client = getSupabaseClient();
+  if (!client) {
+    throw new Error(
+      'Supabase is not configured. Copy .env.example to .env and set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
+    );
+  }
+  return client;
+}
+
+/**
+ * Extracts the storage object path when a logo URL belongs to this app's public bucket.
+ */
+export function extractStorageObjectPath(logoUrl: string | null): string | null {
+  if (!logoUrl) return null;
+  const marker = `/storage/v1/object/public/${LOGO_BUCKET}/`;
+  const index = logoUrl.indexOf(marker);
+  if (index === -1) return null;
+  return decodeURIComponent(logoUrl.slice(index + marker.length));
+}
+
+async function uploadLogoFile(file: File): Promise<string> {
+  const client = requireClient();
+  const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+  const uniqueId =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const filePath = `logos/${uniqueId}.${extension}`;
+
+  const { error: uploadError } = await client.storage
+    .from(LOGO_BUCKET)
+    .upload(filePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type || undefined,
+    });
+
+  if (uploadError) {
+    throw new Error(`Logo upload failed: ${uploadError.message}`);
+  }
+
+  const { data } = client.storage.from(LOGO_BUCKET).getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+async function removeStorageObjectBestEffort(logoUrl: string | null): Promise<void> {
+  const objectPath = extractStorageObjectPath(logoUrl);
+  if (!objectPath) return;
+
+  const client = getSupabaseClient();
+  if (!client) return;
+
+  try {
+    await client.storage.from(LOGO_BUCKET).remove([objectPath]);
+  } catch {
+    // Cleanup is best-effort so database operations still succeed cleanly.
+  }
+}
+
+export async function fetchTools(): Promise<ToolEntry[]> {
+  const client = requireClient();
+  const { data, error } = await client
+    .from(TOOLS_TABLE)
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to load tools: ${error.message}`);
+  }
+
+  return (data ?? []) as ToolEntry[];
+}
+
+export async function createTool(
+  values: ToolFormValues,
+  logoFile?: File | null,
+): Promise<ToolEntry> {
+  const client = requireClient();
+
+  let resolvedLogoUrl: string | null = values.logo_url.trim() || null;
+  if (logoFile) {
+    resolvedLogoUrl = await uploadLogoFile(logoFile);
+  }
+
+  const payload = {
+    name: values.name.trim(),
+    logo_url: resolvedLogoUrl,
+    short_description: values.short_description.trim(),
+    website_url: values.website_url.trim(),
+  };
+
+  const { data, error } = await client
+    .from(TOOLS_TABLE)
+    .insert(payload)
+    .select()
+    .single();
+
+  if (error) {
+    if (logoFile) {
+      await removeStorageObjectBestEffort(resolvedLogoUrl);
+    }
+    throw new Error(`Failed to add tool: ${error.message}`);
+  }
+
+  return data as ToolEntry;
+}
+
+export async function updateTool(
+  id: string,
+  values: ToolFormValues,
+  options?: { logoFile?: File | null; previousLogoUrl?: string | null },
+): Promise<ToolEntry> {
+  const client = requireClient();
+  const logoFile = options?.logoFile ?? null;
+  const previousLogoUrl = options?.previousLogoUrl ?? null;
+
+  let resolvedLogoUrl: string | null = values.logo_url.trim() || null;
+  if (logoFile) {
+    resolvedLogoUrl = await uploadLogoFile(logoFile);
+  }
+
+  const payload = {
+    name: values.name.trim(),
+    logo_url: resolvedLogoUrl,
+    short_description: values.short_description.trim(),
+    website_url: values.website_url.trim(),
+  };
+
+  const { data, error } = await client
+    .from(TOOLS_TABLE)
+    .update(payload)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) {
+    if (logoFile) {
+      await removeStorageObjectBestEffort(resolvedLogoUrl);
+    }
+    throw new Error(`Failed to update tool: ${error.message}`);
+  }
+
+  if (previousLogoUrl && previousLogoUrl !== resolvedLogoUrl) {
+    await removeStorageObjectBestEffort(previousLogoUrl);
+  }
+
+  return data as ToolEntry;
+}
+
+export async function deleteTool(tool: ToolEntry): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from(TOOLS_TABLE).delete().eq('id', tool.id);
+
+  if (error) {
+    throw new Error(`Failed to delete tool: ${error.message}`);
+  }
+
+  await removeStorageObjectBestEffort(tool.logo_url);
+}
