@@ -283,7 +283,8 @@ describe('ToolNest Curated Archive App', () => {
     expect(screen.getByRole('button', { name: /Add category/i })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Coding' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Add category/i }));
-    await user.type(screen.getByLabelText(/^Category/), 'Video Generation');
+    expect(screen.getByLabelText(/^Category/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('New category name'), 'Video Generation');
     await user.type(
       screen.getByLabelText(/Short description/i),
       'Generative video creation suite.',
