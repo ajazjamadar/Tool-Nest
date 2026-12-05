@@ -122,6 +122,7 @@ export async function createTool(
     short_description: values.short_description.trim(),
     website_url: values.website_url.trim(),
     github_url: values.github_url.trim() || null,
+    category: values.category.trim(),
     is_premium: values.is_premium,
   };
 
@@ -161,6 +162,7 @@ export async function updateTool(
     short_description: values.short_description.trim(),
     website_url: values.website_url.trim(),
     github_url: values.github_url.trim() || null,
+    category: values.category.trim(),
     is_premium: values.is_premium,
   };
 

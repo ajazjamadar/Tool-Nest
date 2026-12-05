@@ -4,6 +4,7 @@ import { ToolForm } from '../components/ToolForm';
 import { ErrorState } from '../components/DirectoryStates';
 
 interface AddToolPageProps {
+  categories: string[];
   loadError: string | null;
   errorVariant: 'config' | 'schema' | 'network';
   onRetry: () => void;
@@ -11,6 +12,7 @@ interface AddToolPageProps {
 }
 
 export function AddToolPage({
+  categories,
   loadError,
   errorVariant,
   onRetry,
@@ -49,7 +51,11 @@ export function AddToolPage({
           </p>
         </div>
 
-        <ToolForm onCancel={() => navigate('/tools')} onSubmit={handleSubmit} />
+        <ToolForm
+          categories={categories}
+          onCancel={() => navigate('/tools')}
+          onSubmit={handleSubmit}
+        />
       </div>
     </section>
   );

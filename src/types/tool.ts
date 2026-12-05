@@ -5,6 +5,7 @@ export interface ToolEntry {
   short_description: string;
   website_url: string;
   github_url: string | null;
+  category?: string | null;
   is_premium: boolean;
   created_at: string;
   updated_at: string;
@@ -16,6 +17,7 @@ export interface ToolFormValues {
   short_description: string;
   website_url: string;
   github_url: string;
+  category: string;
   is_premium: boolean;
 }
 

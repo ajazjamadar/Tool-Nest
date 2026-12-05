@@ -259,6 +259,7 @@ describe('ToolNest Curated Archive App', () => {
       short_description: 'Generative video creation suite.',
       website_url: 'https://runwayml.com',
       github_url: 'https://github.com/runwayml/runway',
+      category: 'Video Generation',
       is_premium: true,
       created_at: '2026-02-03T10:00:00Z',
       updated_at: '2026-02-03T10:00:00Z',
@@ -276,8 +277,11 @@ describe('ToolNest Curated Archive App', () => {
     expect(screen.getByText('Tool name is required.')).toBeInTheDocument();
     expect(screen.getByText('Short description is required.')).toBeInTheDocument();
     expect(screen.getByText('Website link is required.')).toBeInTheDocument();
+    expect(screen.getByText('Choose or add a category.')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Name/i), 'Runway');
+    await user.selectOptions(screen.getByLabelText(/^Category/), '__add_category__');
+    await user.type(screen.getByLabelText(/^Category/), 'Video Generation');
     await user.type(
       screen.getByLabelText(/Short description/i),
       'Generative video creation suite.',
@@ -297,6 +301,7 @@ describe('ToolNest Curated Archive App', () => {
           website_url: 'https://runwayml.com',
           logo_url: '',
           github_url: 'https://github.com/runwayml/runway',
+          category: 'Video Generation',
           is_premium: true,
         },
         null,
@@ -304,6 +309,7 @@ describe('ToolNest Curated Archive App', () => {
     });
 
     expect(await screen.findByText('Runway')).toBeInTheDocument();
+    expect(screen.getByText('Video Generation')).toBeInTheDocument();
     expect(screen.getByText('Pro')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /Open Runway GitHub repository in a new tab/i }),

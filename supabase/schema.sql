@@ -12,10 +12,14 @@ create table if not exists public.tools (
   short_description text not null check (char_length(trim(short_description)) between 1 and 300),
   website_url text not null check (website_url ~* '^https?://'),
   github_url text check (github_url is null or github_url ~* '^https?://'),
+  category text,
   is_premium boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.tools
+  add column if not exists category text;
 
 create index if not exists tools_created_at_idx
   on public.tools (created_at desc);

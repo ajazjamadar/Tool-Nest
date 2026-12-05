@@ -7,6 +7,7 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 - **Tool Cards**: Displays each tool's logo (or monogram fallback), name, short description, and external website link.
 - **Safe External Links**: Clicking a tool card opens its website in a new tab with `rel="noopener noreferrer"`.
 - **GitHub Repository & Pro Status**: Add an optional GitHub repository URL on demand and mark paid tools with a Pro badge.
+- **Categories**: Assign each tool to an existing category or create a new category while adding or editing a tool.
 - **Add, Edit & Delete**: Modal form for adding/editing tools with inline validation (`http://` / `https://` URL checks and required-field validation) plus delete confirmation.
 - **Logo URL or File Upload**: Paste an image URL or upload an image (PNG, JPG, WebP, GIF, SVG up to 2 MB) to Supabase Storage.
 - **Instant Search**: Filter tools by name or short description.
@@ -27,11 +28,11 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 2. Open **SQL Editor** in your Supabase project, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql), and run it.
 
 This script creates:
-- `public.tools` table (`id`, `name`, `logo_url`, `short_description`, `website_url`, `github_url`, `is_premium`, `created_at`, `updated_at`) with length/URL check constraints and an `updated_at` trigger. The website is required; the GitHub repository URL is optional.
+- `public.tools` table (`id`, `name`, `logo_url`, `short_description`, `website_url`, `github_url`, `category`, `is_premium`, `created_at`, `updated_at`) with length/URL check constraints and an `updated_at` trigger. The website is required; the GitHub repository URL and category are optional at the database level.
 - Row Level Security (RLS) policies allowing read, insert, update, and delete access for a personal/single-workspace catalog. *(If you later add user accounts, update these policies to require `authenticated` users.)*
 - A public `tool-logos` Storage bucket (2 MB limit, image MIME types only) and storage access policies for uploaded logos.
 
-For an existing database, run the numbered scripts in [`supabase/migrations/`](./supabase/migrations/) in order to add GitHub repository links and Premium status.
+For an existing database, rerun this script to add the category column without changing existing tool entries.
 
 ---
 

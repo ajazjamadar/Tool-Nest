@@ -4,6 +4,7 @@ import { ToolForm } from '../components/ToolForm';
 import { ErrorState } from '../components/DirectoryStates';
 
 interface EditToolPageProps {
+  categories: string[];
   tools: ToolEntry[];
   isLoading: boolean;
   loadError: string | null;
@@ -13,6 +14,7 @@ interface EditToolPageProps {
 }
 
 export function EditToolPage({
+  categories,
   tools,
   isLoading,
   loadError,
@@ -91,6 +93,7 @@ export function EditToolPage({
         </div>
 
         <ToolForm
+          categories={categories}
           editingTool={editingTool}
           onCancel={() => navigate('/tools')}
           onSubmit={handleSubmit}

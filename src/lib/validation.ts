@@ -2,6 +2,7 @@ import type { ToolEntry, ToolFormErrors, ToolFormValues } from '../types/tool';
 
 export const MAX_NAME_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 300;
+export const MAX_CATEGORY_LENGTH = 50;
 export const MAX_LOGO_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
 export const ALLOWED_LOGO_MIME_TYPES = [
   'image/png',
@@ -104,6 +105,7 @@ export function validateToolForm(
   const trimmedWebsite = values.website_url.trim();
   const trimmedGitHubUrl = values.github_url.trim();
   const trimmedLogoUrl = values.logo_url.trim();
+  const trimmedCategory = values.category.trim();
 
   if (!trimmedName) {
     errors.name = 'Tool name is required.';
@@ -115,6 +117,12 @@ export function validateToolForm(
     errors.short_description = 'Short description is required.';
   } else if (trimmedDescription.length > MAX_DESCRIPTION_LENGTH) {
     errors.short_description = `Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`;
+  }
+
+  if (!trimmedCategory) {
+    errors.category = 'Choose or add a category.';
+  } else if (trimmedCategory.length > MAX_CATEGORY_LENGTH) {
+    errors.category = `Category must be ${MAX_CATEGORY_LENGTH} characters or fewer.`;
   }
 
   if (!trimmedWebsite) {
@@ -166,39 +174,66 @@ export function getDisplayHostname(url: string): string {
 }
 
 /**
- * Returns matching browsing topic IDs inferred from a tool's existing name and description.
+ * Returns the selected category ID, or inferred topic IDs for legacy entries.
  */
 export function getToolTopicIds(tool: ToolEntry): string[] {
+  if (tool.category?.trim()) {
+    return [getTopicIdForLabel(tool.category)];
+  }
+
   const haystack = `${tool.name} ${tool.short_description}`;
   return TOPIC_DEFINITIONS.filter((topic) => topic.pattern.test(haystack)).map((t) => t.id);
 }
 
+function getTopicIdForLabel(label: string): string {
+  const normalizedLabel = label.trim().toLowerCase();
+  const predefinedTopic = TOPIC_DEFINITIONS.find(
+    (topic) => topic.label.toLocaleLowerCase() === normalizedLabel,
+  );
+  return predefinedTopic?.id ?? `custom:${normalizedLabel}`;
+}
+
 /**
- * Returns the primary inferred topic label for a tool, if any keyword matches.
+ * Returns a tool's selected category, or its primary inferred topic for legacy entries.
  */
 export function getPrimaryTopicLabel(tool: ToolEntry): string | null {
+  if (tool.category?.trim()) {
+    return tool.category.trim();
+  }
+
   const haystack = `${tool.name} ${tool.short_description}`;
   const match = TOPIC_DEFINITIONS.find((topic) => topic.pattern.test(haystack));
   return match ? match.label : null;
 }
 
 /**
- * Builds browsing category chips strictly from topics present in the loaded catalog.
+ * Builds browsing category options strictly from categories present in the loaded catalog.
  */
 export function getAvailableTopics(tools: ToolEntry[]): TopicCount[] {
   const counts = new Map<string, number>();
+  const labels = new Map<string, string>();
 
   for (const tool of tools) {
-    for (const topicId of getToolTopicIds(tool)) {
+    const topicIds = getToolTopicIds(tool);
+    for (const topicId of topicIds) {
       counts.set(topicId, (counts.get(topicId) ?? 0) + 1);
+      labels.set(topicId, getPrimaryTopicLabel(tool) ?? topicId);
     }
   }
 
-  return TOPIC_DEFINITIONS.filter((topic) => (counts.get(topic.id) ?? 0) > 0).map((topic) => ({
-    id: topic.id,
-    label: topic.label,
-    count: counts.get(topic.id) ?? 0,
-  }));
+  const predefinedTopics = TOPIC_DEFINITIONS.filter((topic) => counts.has(topic.id)).map(
+    (topic) => ({
+      id: topic.id,
+      label: topic.label,
+      count: counts.get(topic.id) ?? 0,
+    }),
+  );
+  const customTopics = [...counts.entries()]
+    .filter(([id]) => id.startsWith('custom:'))
+    .map(([id, count]) => ({ id, label: labels.get(id) ?? id.slice('custom:'.length), count }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  return [...predefinedTopics, ...customTopics];
 }
 
 /**

@@ -5,6 +5,7 @@ import {
   getAvailableTopics,
   getDisplayHostname,
   getPrimaryTopicLabel,
+  getToolTopicIds,
   isValidGitHubRepositoryUrl,
   isValidHttpUrl,
   MAX_LOGO_FILE_BYTES,
@@ -47,6 +48,7 @@ describe('validateToolForm', () => {
       website_url: 'not-a-url',
       logo_url: '',
       github_url: '',
+      category: '',
       is_premium: false,
     });
 
@@ -64,6 +66,7 @@ describe('validateToolForm', () => {
         website_url: 'https://www.perplexity.ai',
         logo_url: 'invalid-logo-url',
         github_url: '',
+        category: 'Research',
         is_premium: false,
       },
       { logoMode: 'url' },
@@ -79,6 +82,7 @@ describe('validateToolForm', () => {
       website_url: 'https://www.perplexity.ai',
       logo_url: '',
       github_url: '',
+      category: 'Research',
       is_premium: false,
     });
 
@@ -92,6 +96,7 @@ describe('validateToolForm', () => {
       website_url: 'https://example.com',
       logo_url: '',
       github_url: 'https://github.com/owner',
+      category: 'Coding',
       is_premium: false,
     });
 
@@ -171,5 +176,25 @@ describe('filterTools & getDisplayHostname', () => {
       sort: 'alphabetical',
     });
     expect(sortedAlpha.map((t) => t.name)).toEqual(['Cursor', 'Midjourney']);
+  });
+
+  it('uses a saved custom category instead of inferred topics for browsing', () => {
+    const categorizedTool = { ...sampleTools[0], category: 'Video Generation' };
+
+    expect(getPrimaryTopicLabel(categorizedTool)).toBe('Video Generation');
+    expect(getToolTopicIds(categorizedTool)).toEqual(['custom:video generation']);
+    expect(getAvailableTopics([categorizedTool])).toEqual([
+      { id: 'custom:video generation', label: 'Video Generation', count: 1 },
+    ]);
+    expect(
+      browseTools([categorizedTool], {
+        query: '',
+        topicId: 'custom:video generation',
+        sort: 'newest',
+      }),
+    ).toEqual([categorizedTool]);
+    expect(
+      browseTools([categorizedTool], { query: '', topicId: 'coding', sort: 'newest' }),
+    ).toEqual([]);
   });
 });

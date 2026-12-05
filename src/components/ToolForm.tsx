@@ -3,8 +3,10 @@ import { ArrowLeft, ImagePlus, Link2, Loader2, Plus, Upload } from 'lucide-react
 import { Link } from 'react-router-dom';
 import type { ToolEntry, ToolFormErrors, ToolFormValues } from '../types/tool';
 import {
+  MAX_CATEGORY_LENGTH,
   MAX_DESCRIPTION_LENGTH,
   MAX_NAME_LENGTH,
+  getPrimaryTopicLabel,
   validateLogoFile,
   validateToolForm,
 } from '../lib/validation';
@@ -12,6 +14,7 @@ import { ToolLogo } from './ToolLogo';
 
 interface ToolFormProps {
   editingTool?: ToolEntry | null;
+  categories?: string[];
   backTo?: string;
   onCancel: () => void;
   onSubmit: (values: ToolFormValues, logoFile: File | null) => Promise<void>;
@@ -19,6 +22,7 @@ interface ToolFormProps {
 
 const EMPTY_VALUES: ToolFormValues = {
   name: '',
+  category: '',
   logo_url: '',
   short_description: '',
   website_url: '',
@@ -28,6 +32,7 @@ const EMPTY_VALUES: ToolFormValues = {
 
 export function ToolForm({
   editingTool = null,
+  categories = [],
   backTo = '/tools',
   onCancel,
   onSubmit,
@@ -35,6 +40,7 @@ export function ToolForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [values, setValues] = useState<ToolFormValues>(EMPTY_VALUES);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isGitHubFieldVisible, setIsGitHubFieldVisible] = useState(false);
   const [logoMode, setLogoMode] = useState<'url' | 'upload'>('url');
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -47,6 +53,7 @@ export function ToolForm({
     if (editingTool) {
       setValues({
         name: editingTool.name,
+        category: editingTool.category?.trim() || getPrimaryTopicLabel(editingTool) || '',
         logo_url: editingTool.logo_url ?? '',
         short_description: editingTool.short_description,
         website_url: editingTool.website_url,
@@ -57,6 +64,7 @@ export function ToolForm({
       setValues(EMPTY_VALUES);
     }
 
+    setIsAddingCategory(false);
     setIsGitHubFieldVisible(Boolean(editingTool?.github_url));
     setLogoMode('url');
     setLogoFile(null);
@@ -199,6 +207,72 @@ export function ToolForm({
         {errors.name && (
           <p id="tool-name-error" className="mt-1.5 text-xs text-danger">
             {errors.name}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="tool-category" className="block text-sm font-medium text-ink">
+          Category <span className="text-accent">*</span>
+        </label>
+        {isAddingCategory ? (
+          <div className="mt-1.5">
+            <input
+              id="tool-category"
+              type="text"
+              required
+              maxLength={MAX_CATEGORY_LENGTH}
+              aria-invalid={Boolean(errors.category)}
+              aria-describedby={errors.category ? 'tool-category-error' : undefined}
+              value={values.category}
+              onChange={(event) => handleFieldChange('category', event.target.value)}
+              placeholder="e.g., Video generation"
+              className={`archive-input w-full rounded-md px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                errors.category ? 'border-danger' : ''
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setIsAddingCategory(false);
+                handleFieldChange('category', '');
+              }}
+              className="mt-1.5 text-xs font-medium text-accent hover:underline"
+            >
+              Choose an existing category
+            </button>
+          </div>
+        ) : (
+          <select
+            id="tool-category"
+            required
+            aria-invalid={Boolean(errors.category)}
+            aria-describedby={errors.category ? 'tool-category-error' : undefined}
+            value={values.category}
+            onChange={(event) => {
+              if (event.target.value === '__add_category__') {
+                setIsAddingCategory(true);
+                handleFieldChange('category', '');
+              } else {
+                handleFieldChange('category', event.target.value);
+              }
+            }}
+            className={`archive-input mt-1.5 w-full rounded-md px-3.5 py-2.5 text-sm text-ink focus:outline-none ${
+              errors.category ? 'border-danger' : ''
+            }`}
+          >
+            <option value="">Select a category</option>
+            {categories.map((category) => (
+              <option key={category.toLowerCase()} value={category}>
+                {category}
+              </option>
+            ))}
+            <option value="__add_category__">+ Add a new category</option>
+          </select>
+        )}
+        {errors.category && (
+          <p id="tool-category-error" className="mt-1.5 text-xs text-danger">
+            {errors.category}
           </p>
         )}
       </div>
