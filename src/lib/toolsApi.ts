@@ -24,9 +24,20 @@ function isMissingTableError(error: { code?: string; message?: string }): boolea
   );
 }
 
+function isMissingColumnError(error: { code?: string; message?: string }): boolean {
+  const code = error.code ?? '';
+  const message = (error.message ?? '').toLowerCase();
+  return code === 'PGRST204' || (message.includes('column') && message.includes('schema cache'));
+}
+
 function formatSupabaseError(action: string, error: { code?: string; message: string }): Error {
   if (isMissingTableError(error)) {
     return new SchemaNotInitializedError();
+  }
+  if (isMissingColumnError(error)) {
+    return new Error(
+      `${action}: The Supabase tools table is missing a required column. Run supabase/migrations/004_add_category_and_legacy_columns.sql in your Supabase SQL Editor, then reload the app. If you already ran it, verify the app is connected to that Supabase project and allow the schema cache to refresh.`,
+    );
   }
   return new Error(`${action}: ${error.message}`);
 }
