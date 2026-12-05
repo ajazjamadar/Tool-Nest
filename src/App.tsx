@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import type { ToolEntry, ToolFormValues } from './types/tool';
 import { isSupabaseConfigured } from './lib/supabase';
-import { createTool, deleteTool, fetchTools, updateTool } from './lib/toolsApi';
+import {
+  createTool,
+  deleteTool,
+  fetchTools,
+  SchemaNotInitializedError,
+  updateTool,
+} from './lib/toolsApi';
 import { filterTools } from './lib/validation';
 import { ToolCard } from './components/ToolCard';
 import { ToolFormModal } from './components/ToolFormModal';
@@ -14,6 +20,7 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [errorVariant, setErrorVariant] = useState<'config' | 'schema' | 'network'>('network');
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTool, setEditingTool] = useState<ToolEntry | null>(null);
@@ -22,6 +29,7 @@ export function App() {
   const loadDirectory = useCallback(async () => {
     if (!isSupabaseConfigured) {
       setIsLoading(false);
+      setErrorVariant('config');
       setLoadError(
         'Missing Supabase environment variables. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to connect your database.',
       );
@@ -35,6 +43,10 @@ export function App() {
       const data = await fetchTools();
       setTools(data);
     } catch (err) {
+      const isSchemaError =
+        err instanceof SchemaNotInitializedError ||
+        (err instanceof Error && err.name === 'SchemaNotInitializedError');
+      setErrorVariant(isSchemaError ? 'schema' : 'network');
       setLoadError(
         err instanceof Error ? err.message : 'An unexpected error occurred while loading tools.',
       );
@@ -101,7 +113,7 @@ export function App() {
           <button
             type="button"
             onClick={handleOpenAddModal}
-            disabled={!isSupabaseConfigured}
+            disabled={!isSupabaseConfigured || Boolean(loadError)}
             className="inline-flex shrink-0 items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Plus className="h-4 w-4" />
@@ -126,7 +138,7 @@ export function App() {
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search by name or description..."
-              disabled={!isSupabaseConfigured && Boolean(loadError)}
+              disabled={!isSupabaseConfigured || Boolean(loadError)}
               className="w-full rounded-sm border border-rule-strong bg-card py-2 pl-9 pr-9 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-stone/70 disabled:cursor-not-allowed"
             />
             {searchQuery && (
@@ -157,7 +169,7 @@ export function App() {
         ) : loadError ? (
           <ErrorState
             message={loadError}
-            isConfigError={!isSupabaseConfigured}
+            variant={errorVariant}
             onRetry={() => void loadDirectory()}
           />
         ) : filteredTools.length === 0 ? (

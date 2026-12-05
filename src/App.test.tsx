@@ -14,6 +14,14 @@ const mockUpdateTool = vi.fn();
 const mockDeleteTool = vi.fn();
 
 vi.mock('./lib/toolsApi', () => ({
+  SchemaNotInitializedError: class SchemaNotInitializedError extends Error {
+    constructor() {
+      super(
+        "Database table 'public.tools' was not found. Run supabase/schema.sql in your Supabase SQL Editor to create the table, access policies, and logo bucket.",
+      );
+      this.name = 'SchemaNotInitializedError';
+    }
+  },
   fetchTools: () => mockFetchTools(),
   createTool: (...args: unknown[]) => mockCreateTool(...args),
   updateTool: (...args: unknown[]) => mockUpdateTool(...args),
@@ -21,6 +29,7 @@ vi.mock('./lib/toolsApi', () => ({
 }));
 
 import { App } from './App';
+import { SchemaNotInitializedError } from './lib/toolsApi';
 
 const INITIAL_TOOLS: ToolEntry[] = [
   {
@@ -86,6 +95,22 @@ describe('ToolNest App', () => {
 
     await user.click(screen.getByRole('button', { name: /Try again/i }));
     expect(await screen.findByText('Perplexity')).toBeInTheDocument();
+  });
+
+  it('shows database setup instructions and disables Add tool when tools table is missing', async () => {
+    const user = userEvent.setup();
+    mockFetchTools
+      .mockRejectedValueOnce(new SchemaNotInitializedError())
+      .mockResolvedValueOnce(INITIAL_TOOLS);
+
+    render(<App />);
+
+    expect(await screen.findByText('Initialize your Supabase database')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Add tool/i })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: /Retry connection/i }));
+    expect(await screen.findByText('Perplexity')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Add tool/i })).toBeEnabled();
   });
 
   it('filters by name or description and shows empty state when no match exists', async () => {

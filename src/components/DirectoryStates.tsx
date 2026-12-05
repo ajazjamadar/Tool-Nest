@@ -37,25 +37,31 @@ export function LoadingGrid() {
 
 interface ErrorStateProps {
   message: string;
-  isConfigError?: boolean;
+  variant?: 'config' | 'schema' | 'network';
   onRetry?: () => void;
 }
 
-export function ErrorState({ message, isConfigError = false, onRetry }: ErrorStateProps) {
+export function ErrorState({ message, variant = 'network', onRetry }: ErrorStateProps) {
+  const isSetupGuide = variant === 'config' || variant === 'schema';
+  const heading =
+    variant === 'config'
+      ? 'Connect Supabase to get started'
+      : variant === 'schema'
+        ? 'Initialize your Supabase database'
+        : 'Unable to load tools';
+
   return (
     <div
       role="alert"
       className="mx-auto max-w-xl rounded-md border border-danger-rule bg-card p-8 text-center"
     >
       <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-sm border border-danger-rule bg-danger-tint text-danger">
-        {isConfigError ? <Database className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
+        {isSetupGuide ? <Database className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
       </div>
-      <h2 className="mt-4 font-serif text-xl font-medium text-ink">
-        {isConfigError ? 'Connect Supabase to get started' : 'Unable to load tools'}
-      </h2>
+      <h2 className="mt-4 font-serif text-xl font-medium text-ink">{heading}</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">{message}</p>
 
-      {isConfigError ? (
+      {variant === 'config' && (
         <ol className="mt-5 space-y-2 rounded-sm border border-rule bg-paper p-4 text-left text-xs leading-relaxed text-ink-muted">
           <li className="font-semibold text-ink uppercase tracking-wider text-[11px]">
             Setup checklist
@@ -79,17 +85,32 @@ export function ErrorState({ message, isConfigError = false, onRetry }: ErrorSta
             in the Supabase SQL Editor and restart the dev server.
           </li>
         </ol>
-      ) : (
-        onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-5 inline-flex items-center gap-2 rounded-sm border border-rule-strong bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Try again
-          </button>
-        )
+      )}
+
+      {variant === 'schema' && (
+        <ol className="mt-5 space-y-2 rounded-sm border border-rule bg-paper p-4 text-left text-xs leading-relaxed text-ink-muted">
+          <li className="font-semibold text-ink uppercase tracking-wider text-[11px]">
+            Database setup
+          </li>
+          <li>1. Open your Supabase project dashboard and go to the SQL Editor.</li>
+          <li>
+            2. Paste the contents of{' '}
+            <code className="rounded-sm bg-stone px-1.5 py-0.5 text-ink">supabase/schema.sql</code>{' '}
+            and click Run.
+          </li>
+          <li>3. Click Retry connection below once the SQL completes.</li>
+        </ol>
+      )}
+
+      {variant !== 'config' && onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-5 inline-flex items-center gap-2 rounded-sm border border-rule-strong bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-stone focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <RefreshCw className="h-4 w-4" />
+          {variant === 'schema' ? 'Retry connection' : 'Try again'}
+        </button>
       )}
     </div>
   );

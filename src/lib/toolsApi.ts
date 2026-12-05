@@ -4,6 +4,33 @@ import { getSupabaseClient } from './supabase';
 export const TOOLS_TABLE = 'tools';
 export const LOGO_BUCKET = 'tool-logos';
 
+export class SchemaNotInitializedError extends Error {
+  constructor() {
+    super(
+      "Database table 'public.tools' was not found. Run supabase/schema.sql in your Supabase SQL Editor to create the table, access policies, and logo bucket.",
+    );
+    this.name = 'SchemaNotInitializedError';
+  }
+}
+
+function isMissingTableError(error: { code?: string; message?: string }): boolean {
+  const code = error.code ?? '';
+  const message = (error.message ?? '').toLowerCase();
+  return (
+    code === 'PGRST205' ||
+    code === '42P01' ||
+    message.includes("could not find the table 'public.tools'") ||
+    message.includes('relation "public.tools" does not exist')
+  );
+}
+
+function formatSupabaseError(action: string, error: { code?: string; message: string }): Error {
+  if (isMissingTableError(error)) {
+    return new SchemaNotInitializedError();
+  }
+  return new Error(`${action}: ${error.message}`);
+}
+
 function requireClient() {
   const client = getSupabaseClient();
   if (!client) {
@@ -72,7 +99,7 @@ export async function fetchTools(): Promise<ToolEntry[]> {
     .order('created_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to load tools: ${error.message}`);
+    throw formatSupabaseError('Failed to load tools', error);
   }
 
   return (data ?? []) as ToolEntry[];
@@ -106,7 +133,7 @@ export async function createTool(
     if (logoFile) {
       await removeStorageObjectBestEffort(resolvedLogoUrl);
     }
-    throw new Error(`Failed to add tool: ${error.message}`);
+    throw formatSupabaseError('Failed to add tool', error);
   }
 
   return data as ToolEntry;
@@ -144,7 +171,7 @@ export async function updateTool(
     if (logoFile) {
       await removeStorageObjectBestEffort(resolvedLogoUrl);
     }
-    throw new Error(`Failed to update tool: ${error.message}`);
+    throw formatSupabaseError('Failed to update tool', error);
   }
 
   if (previousLogoUrl && previousLogoUrl !== resolvedLogoUrl) {
@@ -159,7 +186,7 @@ export async function deleteTool(tool: ToolEntry): Promise<void> {
   const { error } = await client.from(TOOLS_TABLE).delete().eq('id', tool.id);
 
   if (error) {
-    throw new Error(`Failed to delete tool: ${error.message}`);
+    throw formatSupabaseError('Failed to delete tool', error);
   }
 
   await removeStorageObjectBestEffort(tool.logo_url);

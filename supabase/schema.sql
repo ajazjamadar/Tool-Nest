@@ -113,3 +113,6 @@ create policy "Public delete access for tool logos"
   for delete
   to anon, authenticated
   using (bucket_id = 'tool-logos');
+
+-- 6. Refresh PostgREST schema cache so the API recognizes the new table immediately
+notify pgrst, 'reload schema';
