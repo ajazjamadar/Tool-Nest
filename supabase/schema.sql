@@ -85,10 +85,7 @@ create trigger tools_set_updated_at
   for each row
   execute function public.set_updated_at();
 
--- 4. Enable Row Level Security (RLS) and configure basic access policies
--- Note: These policies allow public (anon) read and write access for a personal
--- or single-workspace ToolNest catalog without login. If you add user accounts
--- later, restrict insert/update/delete policies to authenticated users.
+-- 4. Enable Row Level Security (RLS) and configure public catalog policies
 alter table public.tools enable row level security;
 
 drop policy if exists "Public read access for tools" on public.tools;
@@ -105,20 +102,8 @@ create policy "Public insert access for tools"
   to anon, authenticated
   with check (true);
 
-drop policy if exists "Public update access for tools" on public.tools;
-create policy "Public update access for tools"
-  on public.tools
-  for update
-  to anon, authenticated
-  using (true)
-  with check (true);
-
 drop policy if exists "Public delete access for tools" on public.tools;
-create policy "Public delete access for tools"
-  on public.tools
-  for delete
-  to anon, authenticated
-  using (true);
+drop policy if exists "Public update access for tools" on public.tools;
 
 -- 5. Storage bucket for uploaded tool logos
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -150,19 +135,7 @@ create policy "Public upload access for tool logos"
   with check (bucket_id = 'tool-logos');
 
 drop policy if exists "Public update access for tool logos" on storage.objects;
-create policy "Public update access for tool logos"
-  on storage.objects
-  for update
-  to anon, authenticated
-  using (bucket_id = 'tool-logos')
-  with check (bucket_id = 'tool-logos');
-
 drop policy if exists "Public delete access for tool logos" on storage.objects;
-create policy "Public delete access for tool logos"
-  on storage.objects
-  for delete
-  to anon, authenticated
-  using (bucket_id = 'tool-logos');
 
 -- 6. Refresh PostgREST schema cache so the API recognizes the new table immediately
 notify pgrst, 'reload schema';

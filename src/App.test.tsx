@@ -11,8 +11,6 @@ vi.mock('./lib/supabase', () => ({
 
 const mockFetchTools = vi.fn<() => Promise<ToolEntry[]>>();
 const mockCreateTool = vi.fn();
-const mockUpdateTool = vi.fn();
-const mockDeleteTool = vi.fn();
 
 vi.mock('./lib/toolsApi', () => ({
   SchemaNotInitializedError: class SchemaNotInitializedError extends Error {
@@ -25,8 +23,6 @@ vi.mock('./lib/toolsApi', () => ({
   },
   fetchTools: () => mockFetchTools(),
   createTool: (...args: unknown[]) => mockCreateTool(...args),
-  updateTool: (...args: unknown[]) => mockUpdateTool(...args),
-  deleteTool: (...args: unknown[]) => mockDeleteTool(...args),
 }));
 
 import { App } from './App';
@@ -414,37 +410,14 @@ describe('ToolNest Curated Archive App', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('navigates to /tools/:id/edit to update a tool and deletes via confirmation dialog', async () => {
-    const user = userEvent.setup();
+  it('does not expose edit or delete actions for public catalog entries', async () => {
     mockFetchTools.mockResolvedValue([INITIAL_TOOLS[0]]);
-    mockUpdateTool.mockResolvedValue({
-      ...INITIAL_TOOLS[0],
-      name: 'Perplexity Pro',
-    });
-    mockDeleteTool.mockResolvedValue(undefined);
 
     renderApp(['/tools']);
     await screen.findByText('Perplexity');
 
-    await user.click(screen.getByRole('link', { name: /Edit Perplexity/i }));
-    expect(await screen.findByRole('heading', { name: /Edit Perplexity/i })).toBeInTheDocument();
-
-    const nameInput = screen.getByLabelText(/Name/i);
-    await user.clear(nameInput);
-    await user.type(nameInput, 'Perplexity Pro');
-    await user.click(screen.getByRole('button', { name: /Save changes/i }));
-
-    expect(await screen.findByText('Perplexity Pro')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Updated "Perplexity Pro".');
-
-    await user.click(screen.getByRole('button', { name: /Delete Perplexity Pro/i }));
-    const deleteDialog = screen.getByRole('dialog');
-    expect(within(deleteDialog).getByText(/Delete “Perplexity Pro”\?/i)).toBeInTheDocument();
-
-    await user.click(within(deleteDialog).getByRole('button', { name: /Delete tool/i }));
-    await waitFor(() => {
-      expect(screen.queryByText('Perplexity Pro')).not.toBeInTheDocument();
-    });
-    expect(screen.getByText('Your ToolNest catalog is empty')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Edit Perplexity/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Delete Perplexity/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

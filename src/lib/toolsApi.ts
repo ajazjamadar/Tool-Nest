@@ -52,17 +52,6 @@ function requireClient() {
   return client;
 }
 
-/**
- * Extracts the storage object path when a logo URL belongs to this app's public bucket.
- */
-export function extractStorageObjectPath(logoUrl: string | null): string | null {
-  if (!logoUrl) return null;
-  const marker = `/storage/v1/object/public/${LOGO_BUCKET}/`;
-  const index = logoUrl.indexOf(marker);
-  if (index === -1) return null;
-  return decodeURIComponent(logoUrl.slice(index + marker.length));
-}
-
 async function uploadLogoFile(file: File): Promise<string> {
   const client = requireClient();
   const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
@@ -86,20 +75,6 @@ async function uploadLogoFile(file: File): Promise<string> {
 
   const { data } = client.storage.from(LOGO_BUCKET).getPublicUrl(filePath);
   return data.publicUrl;
-}
-
-async function removeStorageObjectBestEffort(logoUrl: string | null): Promise<void> {
-  const objectPath = extractStorageObjectPath(logoUrl);
-  if (!objectPath) return;
-
-  const client = getSupabaseClient();
-  if (!client) return;
-
-  try {
-    await client.storage.from(LOGO_BUCKET).remove([objectPath]);
-  } catch {
-    // Cleanup is best-effort so database operations still succeed cleanly.
-  }
 }
 
 export async function fetchTools(): Promise<ToolEntry[]> {
@@ -149,75 +124,8 @@ export async function createTool(
     .single();
 
   if (error) {
-    if (logoFile) {
-      await removeStorageObjectBestEffort(resolvedLogoUrl);
-    }
     throw formatSupabaseError(isMcp ? 'Failed to add MCP' : 'Failed to add tool', error);
   }
 
   return data as ToolEntry;
-}
-
-export async function updateTool(
-  id: string,
-  values: ToolFormValues,
-  options?: { logoFile?: File | null; previousLogoUrl?: string | null },
-): Promise<ToolEntry> {
-  const client = requireClient();
-  const isMcp = values.entry_type === 'mcp';
-  const logoFile = options?.logoFile ?? null;
-  const previousLogoUrl = options?.previousLogoUrl ?? null;
-
-  let resolvedLogoUrl: string | null = isMcp ? null : values.logo_url.trim() || null;
-  if (!isMcp && logoFile) {
-    resolvedLogoUrl = await uploadLogoFile(logoFile);
-  }
-
-  const payload = {
-    entry_type: values.entry_type,
-    name: values.name.trim(),
-    logo_url: resolvedLogoUrl,
-    short_description: values.short_description.trim(),
-    website_url: isMcp ? null : values.website_url.trim() || null,
-    github_url: isMcp ? null : values.github_url.trim() || null,
-    category: isMcp ? null : values.category.trim(),
-    available_in: isMcp
-      ? [...new Set(values.available_in.split(',').map((app) => app.trim()).filter(Boolean))]
-      : [],
-    is_premium: isMcp ? false : values.is_premium,
-  };
-
-  const { data, error } = await client
-    .from(TOOLS_TABLE)
-    .update(payload)
-    .eq('id', id)
-    .select()
-    .single();
-
-  if (error) {
-    if (logoFile) {
-      await removeStorageObjectBestEffort(resolvedLogoUrl);
-    }
-    throw formatSupabaseError(isMcp ? 'Failed to update MCP' : 'Failed to update tool', error);
-  }
-
-  if (previousLogoUrl && previousLogoUrl !== resolvedLogoUrl) {
-    await removeStorageObjectBestEffort(previousLogoUrl);
-  }
-
-  return data as ToolEntry;
-}
-
-export async function deleteTool(tool: ToolEntry): Promise<void> {
-  const client = requireClient();
-  const { error } = await client.from(TOOLS_TABLE).delete().eq('id', tool.id);
-
-  if (error) {
-    throw formatSupabaseError(
-      tool.entry_type === 'mcp' ? 'Failed to delete MCP' : 'Failed to delete tool',
-      error,
-    );
-  }
-
-  await removeStorageObjectBestEffort(tool.logo_url);
 }

@@ -1,15 +1,13 @@
-import { ArrowUpRight, Github, Link2, Pencil, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowUpRight, Github, Link2 } from 'lucide-react';
 import type { ToolEntry } from '../types/tool';
 import { getDisplayHostname, getPrimaryTopicLabel, isValidHttpUrl } from '../lib/validation';
 import { ToolLogo } from './ToolLogo';
 
 interface ToolCardProps {
   tool: ToolEntry;
-  onDelete: (tool: ToolEntry) => void;
 }
 
-export function ToolCard({ tool, onDelete }: ToolCardProps) {
+export function ToolCard({ tool }: ToolCardProps) {
   const isMcp = tool.entry_type === 'mcp';
   const safeHref =
     tool.website_url && isValidHttpUrl(tool.website_url) ? tool.website_url : undefined;
@@ -121,25 +119,6 @@ export function ToolCard({ tool, onDelete }: ToolCardProps) {
         ) : (
           <span />
         )}
-        <div className="flex items-center gap-1.5">
-          <Link
-            to={`/tools/${tool.id}/edit`}
-            aria-label={`Edit ${tool.name}`}
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-2 hover:text-ink"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-            <span>Edit</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => onDelete(tool)}
-            aria-label={`Delete ${tool.name}`}
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-danger-tint hover:text-danger"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>Delete</span>
-          </button>
-        </div>
       </div>
     </article>
   );

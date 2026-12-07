@@ -6,17 +6,13 @@ import { isSupabaseConfigured } from './lib/supabase';
 import { getCategoryOptions } from './lib/validation';
 import {
   createTool,
-  deleteTool,
   fetchTools,
   SchemaNotInitializedError,
-  updateTool,
 } from './lib/toolsApi';
-import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { ToolNestMark } from './components/ArchiveMark';
 import { HomePage } from './pages/HomePage';
 import { ToolsPage } from './pages/ToolsPage';
 import { AddToolPage } from './pages/AddToolPage';
-import { EditToolPage } from './pages/EditToolPage';
 import { AboutPage } from './pages/AboutPage';
 
 type ThemeMode = 'light' | 'dark';
@@ -41,7 +37,6 @@ export function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [errorVariant, setErrorVariant] = useState<'config' | 'schema' | 'network'>('network');
-  const [deletingTool, setDeletingTool] = useState<ToolEntry | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -105,30 +100,6 @@ export function App() {
         : `Added "${created.name}" to your library.`,
     );
     return created;
-  };
-
-  const handleUpdateTool = async (
-    tool: ToolEntry,
-    values: ToolFormValues,
-    logoFile: File | null,
-  ) => {
-    const updated = await updateTool(tool.id, values, {
-      logoFile,
-      previousLogoUrl: tool.logo_url,
-    });
-    setTools((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-    setNotice(
-      values.entry_type === 'mcp'
-        ? `Updated MCP "${updated.name}".`
-        : `Updated "${updated.name}".`,
-    );
-    return updated;
-  };
-
-  const handleConfirmDelete = async (tool: ToolEntry) => {
-    await deleteTool(tool);
-    setTools((prev) => prev.filter((item) => item.id !== tool.id));
-    setNotice(`Removed "${tool.name}" from your library.`);
   };
 
   const canBrowse = isSupabaseConfigured && !loadError;
@@ -302,7 +273,6 @@ export function App() {
                 notice={notice}
                 onDismissNotice={() => setNotice(null)}
                 onRetry={() => void loadDirectory()}
-                onRequestDelete={setDeletingTool}
               />
             }
           />
@@ -315,20 +285,6 @@ export function App() {
                 errorVariant={errorVariant}
                 onRetry={() => void loadDirectory()}
                 onCreate={handleCreateTool}
-              />
-            }
-          />
-          <Route
-            path="/tools/:id/edit"
-            element={
-              <EditToolPage
-                categories={categories}
-                tools={tools}
-                isLoading={isLoading}
-                loadError={loadError}
-                errorVariant={errorVariant}
-                onRetry={() => void loadDirectory()}
-                onUpdate={handleUpdateTool}
               />
             }
           />
@@ -433,12 +389,6 @@ export function App() {
           </div>
         </footer>
       )}
-
-      <DeleteConfirmModal
-        tool={deletingTool}
-        onCancel={() => setDeletingTool(null)}
-        onConfirm={handleConfirmDelete}
-      />
     </div>
   );
 }

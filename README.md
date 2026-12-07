@@ -1,16 +1,16 @@
 # ToolNest
 
-ToolNest is a clean, responsive AI tools directory built with **React**, **TypeScript**, **Vite**, **Tailwind CSS**, and **Supabase**. Use it to catalog AI tools you discover, search your collection by name or description, and add, edit, or delete entries.
+ToolNest is a clean, responsive AI tools directory built with **React**, **TypeScript**, **Vite**, **Tailwind CSS**, and **Supabase**. Use it to catalog AI tools you discover, search your collection by name or description, and submit new entries.
 
 ## Features
 
 - **Tool Cards**: Displays each tool's logo (or monogram fallback), name, short description, and website or repository link.
 - **Safe External Links**: Clicking a tool card opens its website, or its repository when no website is provided, in a new tab with `rel="noopener noreferrer"`.
 - **Website or GitHub Repository & Pro Status**: Add either a website URL or GitHub repository URL (or both), and mark paid tools with a Pro badge.
-- **Categories**: Assign each tool to an existing category or create a new category while adding or editing a tool.
+- **Categories**: Assign each tool to an existing category or create a new category while adding a tool.
 - **MCP Directory**: Add MCP servers with a name, description, and supported apps, then browse them separately from AI tools.
 - **Repositories View**: Quickly find AI tools that have a saved GitHub repository URL.
-- **Add, Edit & Delete**: Modal form for adding/editing tools with inline validation (`http://` / `https://` URL checks and required-field validation) plus delete confirmation.
+- **Public submissions**: Add tools and MCP servers with inline validation (`http://` / `https://` URL checks and required-field validation).
 - **Logo URL or File Upload**: Paste an image URL or upload an image (PNG, JPG, WebP, GIF, SVG up to 2 MB) to Supabase Storage.
 - **Instant Search**: Filter tools by name or short description.
 - **Clear States**: Skeleton loading grid, empty directory & empty search states, and actionable error/configuration notices.
@@ -31,10 +31,10 @@ ToolNest is a clean, responsive AI tools directory built with **React**, **TypeS
 
 This script creates:
 - `public.tools` table (`id`, `entry_type`, `name`, `logo_url`, `short_description`, `website_url`, `github_url`, `category`, `available_in`, `is_premium`, `created_at`, `updated_at`) with length/URL check constraints and an `updated_at` trigger. AI tools require a valid website or GitHub repository URL; MCP entries do not require links.
-- Row Level Security (RLS) policies allowing read, insert, update, and delete access for a personal/single-workspace catalog. *(If you later add user accounts, update these policies to require `authenticated` users.)*
+- Row Level Security (RLS) policies allowing public read and insert access only. Updates and deletes are blocked for public users; manage or remove entries from the Supabase Dashboard.
 - A public `tool-logos` Storage bucket (2 MB limit, image MIME types only) and storage access policies for uploaded logos.
 
-For an existing database, rerun [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It adds missing GitHub, Premium, category, MCP type, and supported-app fields, updates the URL constraints to allow AI tools with either a website or GitHub repository URL, then refreshes the API schema cache.
+For an existing database, rerun [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. It adds missing GitHub, Premium, category, MCP type, and supported-app fields, updates the URL constraints to allow AI tools with either a website or GitHub repository URL, removes public update/delete permissions for tools and logos, then refreshes the API schema cache.
 
 ---
 

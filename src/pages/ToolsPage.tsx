@@ -18,7 +18,6 @@ interface ToolsPageProps {
   notice: string | null;
   onDismissNotice: () => void;
   onRetry: () => void;
-  onRequestDelete: (tool: ToolEntry) => void;
 }
 
 export function ToolsPage({
@@ -30,7 +29,6 @@ export function ToolsPage({
   notice,
   onDismissNotice,
   onRetry,
-  onRequestDelete,
 }: ToolsPageProps) {
   const [activeView, setActiveView] = useState<'tools' | 'mcps' | 'repositories'>('tools');
   const [searchQuery, setSearchQuery] = useState('');
@@ -284,7 +282,7 @@ export function ToolsPage({
             }`}
           >
             {visibleTools.map((tool) => (
-              <ToolCard key={tool.id} tool={tool} onDelete={onRequestDelete} />
+              <ToolCard key={tool.id} tool={tool} />
             ))}
           </div>
         )}
